@@ -1,0 +1,641 @@
+
+
+Devin Bots: UI/UX Teardown & Build Brief for Alan AI Teammates
+
+## Devin Bots: full UI/UX teardown and build brief for Alan AI Teammates
+
+This is a complete walkthrough of how Devin (app.devin.ai) designs its "Bots": persistent AI teammates that own outcomes, start work sessions, coordinate with each other and report back to a human. It covers every screen, layout, component, copy pattern and the psychology behind the "working with an intern" feeling. At the end there's a brief you can paste straight into Alan AI to build our own Teammates.
+
+Captured 20 Nov 2026 from the admin-supatest org (live, real bots: manager, siddharth-manager, Product Engineer, Avyaan's Walker and others). Nothing was created, sent or changed while capturing. All screenshots are real.
+
+Contents
+
+- TL;DR: 12 things to steal
+
+- The mental model
+
+- App shell & layout
+
+- Bot identity & first impression
+
+- Creating a bot (goal-first)
+
+- The bot chat: message anatomy
+
+- Voice & copywriting rules
+
+- "Needs you": the attention contract
+
+- Sessions: the intern's desk
+
+- Bot-to-bot collaboration
+
+- Bot settings = employee file
+
+- The psychology of the "intern illusion"
+
+- What Devin gets wrong (do better)
+
+- New patterns for Alan (beyond Devin)
+
+- Build brief for Alan AI (copy-paste)
+
+- Appendix: templates, glossary, data model
+
+## 1. TL;DR: 12 things to steal
+
+- Bots are people-shaped, not tool-shaped. Each one has a face (a colored robot avatar), a name, a first-person voice and a DM-style chat. Your own chat bubbles even take on the bot's color.
+
+- Give a bot an outcome, not a task. Creation starts with "What's your goal? Give a Bot an outcome to own. It plans the work, starts sessions and keeps going until it's done."
+
+- Bots manage workers. Bot → work sessions (each one a worker agent with its own computer) → PRs or artifacts. The bot is the manager you talk to, and sessions are where the work happens.
+
+- "Needs you" is the one place a human has to look. It's a typed inbox (Decisions, Pull requests) with snooze, Done and Dismiss, plus a reassuring "Nothing waiting on you" and "28 resolved today".
+
+- Every update is outcome-first and tells you what happens next. "X is done. Y is blocked because Z. I'd do A. Tell me or approve on the card."
+
+- Proof of work goes inline: screenshots, walkthrough chips with "5 passed", rendered markdown artifacts, PR chips, diffs (+32 −0), and "Worked for 33m 57s".
+
+- Interactive cards inside the chat: "Share your Bots" checklists, "Select repositories", "Save secret: X" with scope toggles (Org / Bot / Repo), and structured Q&A answers.
+
+- Bots talk to bots in threads you can see but that don't flood you. In the subordinate's chat they show up as compact one-line chips ("manager: I've put the approval in front of the owner… · 1 reply").
+
+- Trust boundaries are explicit. A subordinate bot refused an approval passed along by the manager bot: "Your manager Bot said you approved it, but I need that from you directly."
+
+- Settings read like an employee file: reputation ("21 PRs merged"), instructions, channels (Slack, iMessage, voice call), access, memory, automations, spend cap and analytics.
+
+- Bots meet you where you are: Slack DM or @mention, iMessage (QR code to set up), voice prompt, voice call and in-app chat.
+
+- Bots learn in the open: "Updated Bot memory: Added live Alan repo gotchas" shows up in the timeline, and memory is a list of files you can browse.
+
+## 2. The mental model
+
+Devin's bot system is an org chart. The human is the owner or exec. Bots are long-lived teammates with a job. Each bot runs short-lived sessions (worker agents named "Devin") that do the actual work on a machine. Some bots are managers of other bots.
+
+  HUMAN (owner)
+     │  chats, approves, decides  ◄──── "Needs you" inbox (Decisions · Pull requests)
+     ▼
+  MANAGER BOT  (e.g. "manager", "Avyaan's Walker")      ← granted access to other bots
+     │  delegates · tracks · relays owner decisions · broadcasts rules
+     ├──► TEAMMATE BOT "Product Engineer"   (owns an outcome: features + bug fixes)
+     │        │ starts & directs
+     │        ├──► SESSION "Verify alan runs end to end locally"  (worker = Devin + computer)
+     │        │        └─ steps · diffs · screenshots · memory updates · PR
+     │        └──► SESSION "Hide session side rail by default"   → PR #2461 merged
+     ├──► TEAMMATE BOT "UI/UX", "Harness", "QA/Tester"...
+     └──► Bot team sessions ("Track Product Engineer's alan end-to-end verification")
+
+Psychology This structure is what makes it feel like managing interns. You never micromanage the worker sessions. You talk to one named teammate who "owns" the outcome, and the details sit one click deeper for when you want to check.
+
+## 3. App shell & layout
+
+Three columns plus an optional fourth: a slim icon rail, a Bots sidebar, the main conversation, and a tabs panel on the right that you can open when needed.
+
+[IMG: 01-bot-chat]The default bot view. Left: icon rail (Home, Bots, Search, Security, More, then Help, Customizations, Settings at the bottom). Sidebar: pinned bot avatars, bot list with last-message previews and an unread dot, "Needs you", sessions grouped by category, Done. Main: the conversation with a big centered avatar and name pill at the top.
+
+## 3.1 Sidebar anatomy (top to bottom)
+
+ | Zone | What it shows | Why it works
+
+ | Header | "Bots" + + (Create new Bot) + … (View all Bots, Template library) | Creating a bot is always one click away.
+
+ | Pinned row | 3 big avatar tiles (manager, siddharth-manager, Avyaan's Walker), with the selected one highlighted | Your "inner circle" of most-used teammates, like favorites in a messenger.
+
+ | Bot list | Avatar + name + one-line preview of the bot's last message, and a blue unread dot | Looks exactly like a DM list. The preview is the bot's latest status, so you can scan the whole team without opening anything.
+
+ | Needs you count | Grouped by type (Decisions, Pull requests), then "1 snoozed" and "28 resolved today" (expandable, with resolved items struck through) | A to-do list for the human. An empty state ("Nothing waiting on you") is a reward in itself.
+
+ | Sessions | Grouped by categories the bot defines ("User issues 4", "Product fixes 0", "Setup 1", "Bot team 1", "Alan tasks 2"). Each row has a title, a status line (e.g. "1 hour ago · PR 1", "Exceeded limit · PR 1", "In review") | Shows the bot's work queue the way a team lead would see it.
+
+ | Done count | Collapsed archive of finished sessions | Shows progress without clutter.
+
+ | Footer | Org switcher ("A admin-supatest") | Multi-workspace
+
+## 3.2 Main area
+
+- Sticky identity header: a big avatar centered at the top plus a name pill. When something's pending, the pill becomes "manager · 1 needs you".
+
+- Top-right controls: Bot settings (gear), Session settings (…), Show tabs panel. In a session, a breadcrumb appears: Product Engineer › Verify alan runs end to end locally · tag 1.
+
+- Composer: a large rounded box with the placeholder "Ask <bot> to build features, fix bugs, or work on your code". Controls: + attach or mention, / commands and skills, capability (Normal / Fusion / Ultra), mic (voice prompt), waveform (call the bot), send.
+
+- Suggested reply: the composer sometimes shows a ghost-text reply with an ↵ hint (for example "Okay, keep everything paused until I say so."), which makes replying to the bot nearly effortless.
+
+[IMG: 92-home]Home. A single "Ask Devin…" box plus "Your Bots" (avatar, name, last status line). The sessions list sits on the left, grouped as Merged / No PR / Recent.
+
+[IMG: 90-all-bots]All Bots grid. "From you 14 / From teammates 0" tabs, search, avatar cards, and a dashed "+" create tile at the end.
+
+## 4. Bot identity & first impression
+
+Every bot introduces itself like a new hire on day one. It uses short, separate bubbles, says what it can take off your plate, and asks one question.
+
+[IMG: 02-bot-chat-top]Onboarding. "Hi, I'm siddharth-manager." / "I can take over your Bots, keep dependency audits current, and hold the Windows desktop app to a reliability bar." / "What do you want to get done across your Bots and Alan work now?" Below that is a quick-reply chip, "Put this Bot to work", which shows as "Answered in the chat" once you've used it.
+
+[IMG: 31-manager-onboarding]The manager bot's intro. After you pick "Take over my Bots" (✓ Picked), it says "On it." and immediately shows an interactive "Share your Bots with manager" checklist inside the chat.
+
+## Identity system
+
+- Avatars: a family of cute, slightly industrial robot "faces" (visor eyes, screws, panels) in different shapes (bean, monitor, cloud, gear, key, dome) and colors (orange, yellow, teal, blue, brown, purple, pink, grey). They're instantly recognizable at 24px and still look good at 120px.
+
+- Color carries over: in a bot's chat, your bubbles take on that bot's color (yellow for siddharth-manager, purple for Product Engineer, green for Walker). You always know which teammate you're talking to.
+
+- Name + role: names can be personal ("siddharth-manager", "Avyaan's Picasso") or job titles ("Product Engineer", "UI/UX", "QA Engineer").
+
+- Capability pitch with numbered jobs: when asked "what you can do?", it answers "I run work for you by handing it to Devins and seeing it through to a PR or an answer. These are the three jobs I'd suggest, and I'd start with the first:" followed by 3 bold, numbered jobs, each linking to the right setting.
+
+[IMG: 03-chat-scroll-1]Bot explains how to create a top-level bot and make it a manager (pointing to the exact settings tab), then pitches 3 jobs. Note the bot offers to do it itself: "I can also make one for you right here if you tell me its name and job."
+
+Psychology A face, a name and a first-person greeting trigger social instincts: we attribute intent and reliability to it, and we feel okay delegating. Splitting the intro into 3 short bubbles feels like someone typing to you, not a wall of text. Ending with one open question gives you control right away.
+
+## 5. Creating a bot (goal-first)
+
+[IMG: 20-create-bot]Create modal. Left: a hero card ("Your custom Bot" with a cluster of avatars) and an editable name. Right: "What's your goal? Give a Bot an outcome to own. It plans the work, starts sessions and keeps going until it's done", a searchable template list and a Continue button.
+
+[IMG: 21-create-bot-template]Selecting a template swaps the left card for that template's avatar, name and a plain-English job description ("Chief of Staff: Watches your channels, posts the updates and hands work to the rest of the team. It follows the work it hands off until that work is done.").
+
+[IMG: 91-template-library]Template library. Category tabs (Engineering, Monitoring, Quality, Team, Data, Knowledge, General), Author filter, Featured cards with large icons, "by Cognition ✓", a short description, a tag, "Create ▾" and "Learn more".
+
+Each template is written as "<Job title>: <what it delivers>" plus a description of how often it runs and what proof it shows. See the full catalog in the Appendix. Patterns worth copying:
+
+- A cadence is built into the job ("Twice a day it looks through…", "Once a week it tries a fix for the worst one…", "Once a month it opens a small pull request…").
+
+- A proof promise is built into the job ("with proof that it works", "shows why each removal is safe", "posts the video", "with the speed before and after").
+
+- It learns from your feedback ("It learns from what you merge and close, and keeps your review queue filled").
+
+- Some templates are playful (DevinDash orders food on DoorDash; "Poke: Poke vibes, but Devin under the hood 🦦🌴"). They make the team feel human and fun.
+
+For Alan Make creating a teammate an outcome sentence + template + name. Skip long forms and let the bot fill in the rest during its first conversation ("I can also make one for you right here if you tell me its name and job").
+
+## 6. The bot chat: message anatomy
+
+The chat is the core of the product. Here's every message type we saw:
+
+ | Element | Description | Example
+
+ | Bot bubble group | Name label above the group and a timestamp. The avatar only shows next to the last bubble. Consecutive bubbles stack. | "Hi, I'm manager." / "I can take over…" / "What do you need…"
+
+ | User bubble | Right-aligned and tinted in the bot's color | "lets connect my slack"
+
+ | Hover actions | Copy, Reply (quote), More (…). In sessions: Flag response, Copy, Copy link, Side chat | Tooltip "Reply", "Copy"
+
+ | Quote reply | The quoted bot message shows as an outlined box above your new bubble | Quoting the Azure DevOps finding, then "what is the fix show me visually"
+
+ | Structured answer | Your answer to a bot's question shows as "Q: … / answer" in your bubble | "Q: Who should the PR be opened as? / Open it as the Bot"
+
+ | Status label | A small colored dot and word above the message | Needs you · Addressed
+
+ | Edit history | "Edited" link that expands to "Hide edits". The bot updates old messages when things change. | "It's ready to merge…" (struck through once merged)
+
+ | Entity chips | Inline links with icons: worker sessions (Devin glyph), PRs (PR icon, e.g. alan#2506), inbox items (tray icon) | "⛁ add credit to the dev model gateway"
+
+ | Image proof grid | Thumbnails of screenshots in a 3-column grid | 01-suggested-replies.png, 02-tag-reporter.png…
+
+ | Walkthrough / check chip | Artifact chip with a test result | "Single-panel task walkthrough · 5 passed"
+
+ | Artifact card | A rendered file (markdown with sortable tables) with Quote in chat, Copy and Download | alan-pr-merge-triage.md
+
+ | Warning callout | Orange left border, title, explanation, link to fix, "View output" button | "Pull commands for supatest-ai/alan failed…"
+
+ | Interactive cards | Checklists, repo pickers, save-secret cards with scope toggles, Continue / Skip | "Select repositories", "Share your Bots with manager"
+
+ | Bot-to-bot thread chip | A one-line, faded row: small avatar + sender + truncated text + "↳ N replies" | "manager here (bot-…), the owner's coordinator Bot… · 3 replies"
+
+ | Automation receipt | System row showing the bot set up a scheduled job | "Created automation: Resume work stopped by usage quota"
+
+ | Long message | Fades out with "Read more"; pasted text becomes a file chip (pasted-….txt, 5.2 KB) | —
+
+[IMG: 03-chat-scroll-5]A clarifying question answered as a structured Q/A bubble, then a quoted follow-up ("what is the fix show me visually"). The bot replies with a promise: "I'll get you a before and after…"
+
+[IMG: 32-manager-share-card]A warning callout, outcome-first summary ("4 of the 45 open alan PRs can merge right now…") and a rendered markdown artifact card with a table, plus hover actions Copy / Reply / More.
+
+[IMG: 03-chat-scroll-7]The bot asks to make a request into a standing rule: "Should I do this for every fix from now on?" Long user messages collapse with "Read more", and pasted logs become file chips.
+
+[IMG: 97-walker-repo-card]In-chat "Select repositories" card. The bot pulls up the exact control you need to unblock it instead of sending you to settings.
+
+Psychology Receipts build trust. An intern who says "done" is believed. One who says "done, here are 4 screenshots, tests 5/5 passed, PR alan#2506" is trusted. Devin puts proof inside the status message, so checking costs nothing.
+
+## 7. Voice & copywriting rules (the "intern voice")
+
+The copy is half the product. These are the rules the bots follow, with real quotes:
+
+ | Rule | Real example
+
+ | Acknowledge in 2-4 words, then restate the plan | "On it. I'll treat all three as one scoping bug in how connections are tied to a team or the org, and send you screenshots of the fixed flow."
+
+ | Outcome first, numbers up front | "4 of the 45 open alan PRs can merge right now, and 9 more are close… The other 32 are red CI, conflicts or drafts; the full breakdown is attached."
+
+ | Root cause in plain English | "Alan signs everyone in through their home Microsoft tenant, so an org… in a different tenant… rejects the token."
+
+ | Be honest about what wasn't tested | "I couldn't try it with a real guest account in another tenant, so that part is untested."
+
+ | Own mistakes | "Mostly my fault: I spent the first hour testing the stale supatest-ai/alan copy…"
+
+ | Ask one crisp question when blocked, with context | "One snag before I open the PR: sid-talesara isn't linked to anyone in your Devin org… How should I open it?"
+
+ | Always recommend a default | "Please pick how to fund the dev model calls: I'd top up the Vercel AI Gateway, since that fixes it for the whole team with no config change."
+
+ | Say what happens next, and when | "Once the quota is raised or resets, I'll pick all three back up." (and it actually creates an automation)
+
+ | Make the reply effortless | "Next time, just approve on the card or tell me "merge" here, and I'll merge it as avyaanverma."
+
+ | Confirm scope when it's ambiguous | "Yes. I meant only your six bots… I didn't message any other bot or anyone else's work."
+
+ | Offer to make it a habit | "Should I do this for every fix from now on?"
+
+ | Report a full stop clearly | "All stopped. Two sessions were still running… I ended both… nothing new runs until you say so."
+
+ | Help even with off-topic questions | "That's Slack's browser page failing to open a DM link. In the Slack app, press Cmd+K and type siddharth-manager."
+
+For Alan Bake these into the teammate system prompt and the UI. Status labels (Needs you / Addressed), the "I'd…" recommendation line and the "Tell me X or approve on the card" call to action should be structured fields the UI can render, not just prose.
+
+## 8. "Needs you": the attention contract
+
+This is the most important pattern for the intern feeling. Bots work on their own, and anything that needs a human becomes a typed inbox item, not a buried chat message.
+
+[IMG: 40-needs-you-decision]Opening an item shows a focused card over the chat: "Needs you 1/1" with ↑/↓ navigation, … and ×. It has a title, age ("4 hours ago"), context, the bot's recommendation and a linked entity (Product Engineer). Actions: Dismiss ▾ (snooze menu) and Done. The composer switches to "Replying to Add credit to alan's dev model gateway · Ask a question or give direction".
+
+- Types: Decisions (?) and Pull requests (PR icon). Each has a count.
+
+- Snooze menu: In one hour · Tomorrow at 9 AM · Next Monday at 9 AM · Choose date and time… · Indefinitely.
+
+- More actions: Collapse inbox (Hold) and Auto-advance (a toggle that jumps to the next item after you finish one, so you can triage like email).
+
+- Counters as rewards: "Nothing waiting on you", "28 resolved today". The bot's Analytics also counts '"Needs you" resolved: 26'.
+
+- Header badge: the bot's name pill shows "1 needs you" in orange, and the sidebar shows "Needs you 3".
+
+- Every bot has its own inbox, scoped to that bot, and a manager bot collects decisions from the bots it manages.
+
+[IMG: 82-resolved-today]Expanded "2 resolved today": finished items are struck through (an approval and a merged PR). It's a small dose of satisfaction.
+
+Psychology With a real intern, the hardest part is knowing when they need you. Devin turns that into a contract: "If it's not in Needs you, you don't need to worry." That lowers anxiety (no need to babysit), and the snooze, Done and counter loop feels like clearing an inbox, not supervising a machine.
+
+## 9. Sessions: the intern's desk
+
+Clicking a session opens the worker's full log inside the bot's view. The breadcrumb keeps the hierarchy visible: Product Engineer › Verify alan runs end to end locally.
+
+[IMG: 60-session-view]A session view. The worker ("Devin") writes a structured report (What works now / What's blocking / To unblock, either… / No PR: reason) with a screenshot. The timeline shows "Updated Bot memory: …", "2 messages with Product Engineer" and the status "Devin is awaiting instructions".
+
+[IMG: 62-worked-for-step]Collapsed work steps: "Worked for 9m 2s +24", "Worked for 2h 56m +64 −3". Expanding a step shows Terminal output, "Thought for 5s", "Ran git status…". You can see the effort without reading everything.
+
+[IMG: 64-secret-save-card]The worker found credentials and offers "Save secret: ALAN_DEV_E2E_EMAIL" with a description and "Save for: Org / Product Engineer / Repo" scope toggles, plus Save / Dismiss. The human stays in control of anything sensitive.
+
+## Right tabs panel (opens on demand)
+
+[IMG: 70-tabs-panel]New tab launcher: "Search PRs, artifacts and tools", a live Computer preview, Changes, Progress, Files (⌘P), Terminal (⌘J) and Side chat.
+
+[IMG: 71-tab-progress]Progress: a filterable event log (type:shell, -status:failed), relative or absolute times, a Live toggle and "Watch Devin work live".
+
+[IMG: 72-tab-changes]Changes: a full diff viewer ("8 files +94 −2"), per-file headers, expand context.
+
+[IMG: 73-tab-computer]Computer: a live remote desktop of the worker's machine with a timeline scrubber, ← → controls, "Live", Auto quality and pop-out.
+
+Capability selector (composer): Fusion / Ultra / Normal, plus a "Child Capability" for sessions the bot starts (org default), and model previews. Commands (/): /queue, /scan, plus skills (architecture-diagram, bug-catcher, implement, visualize…). Attach or mention (+): Upload files or folder, Repositories, Files, Skills, Devin sessions, Macros, Playbooks, Plugins, Bots, Secrets. You can @mention other bots in a message.
+
+Psychology You can check, but you don't have to. Like glancing at an intern's screen, the live Computer view and "Worked for 2h 56m" reassure you that work is happening. Collapsing it by default keeps the conversation at manager level.
+
+## 10. Bot-to-bot collaboration (the part that matters most for Alan)
+
+## 10.1 Granting a bot authority over other bots
+
+Bots can't see each other until you allow it. There are two ways: (a) Settings › Sharing › What it can access › Your Bots (a checklist of every bot marked "Private"), or (b) the in-chat "Share your Bots with manager" card the manager shows during onboarding.
+
+[IMG: 12-sharing-0]"What it can access": Resources (grants for sessions or secrets), "Only for you: Open pull requests as me" toggle, Memory, and "Your Bots: siddharth-manager can access the ones you tick."
+
+## 10.2 The coordinator handshake
+
+When the manager takes over a bot, it sends a formal introduction into that bot's work. Copy this shape exactly:
+
+"manager here (bot-fcecbc2c…), the owner's coordinator Bot; I now track your work. Keep going on "Verify alan runs end to end locally". Note the current repo is github.com/tryalan-ai/alan (supatest-ai/alan is the stale name)… Reply to me when it lands, blocks, or needs a decision only the owner can make."
+That's who I am + my authority + what to keep doing + a correction + the reporting rules ("reply when it lands, blocks, or needs an owner decision").
+
+[IMG: 33-bot-to-bot-thread]Opening the "3 replies" chip shows the manager ↔ Product Engineer thread as a breadcrumb view (manager › Thread). The manager relays: "If the Daytona 20GB snapshot limit blocks you, tell me which tier you need and what it would cost, and I'll take it to the owner." / "I've put the dev image build approval in front of the owner… hold the build until then." / "The owner approved…".
+
+## 10.3 How it looks from the subordinate's side
+
+[IMG: 50-product-engineer]In Product Engineer's own chat, the manager's messages show up as faded single-line chips with "↳ 1 reply". They're visible but quiet. The human still talks to Product Engineer directly in purple bubbles.
+
+Critical trust pattern Product Engineer refused an approval passed along by the manager: "Your manager Bot said you approved it, but I need that from you directly: say "go" here or approve it on the card, and I'll run the build and retry the chat right away." Sensitive actions need a first-hand human approval. A peer bot's word isn't enough. Alan should make this an explicit policy you can see in the UI ("Approval source: you / relayed by manager").
+
+## 10.4 Three layers of delegation, all visible
+
+[IMG: 65-bot-directs-worker]Inside a session, "23 messages with Product Engineer" expands into the bot directing its worker: "Hold off on building a snapshot for now…", "Both are with the user now… keep the stack up and hold until then.", "Course correction: supatest-ai/alan is a stale copy…", "I've put the dev layer build to the user for approval (Inbox item INBOX-2). Hold until I pass their answer." Worker: "OK, I'll hold with the stack up."
+
+Patterns to copy:
+
+- Hold / resume protocol: the bot tells workers to "hold", keeps the environment warm ("keep the stack up") and resumes when the human decides.
+
+- Inbox IDs in delegation messages (INBOX-2, INBOX-3), so every relayed decision can be traced.
+
+- Course corrections are explicit messages, not silent changes to the plan.
+
+- Collapsed by default: "23 messages with Product Engineer" keeps bot chatter one click away.
+
+## 10.5 Broadcasts and standing rules
+
+[IMG: 96-walker-broadcast]Avyaan's Walker (managing 6 bots) sends the same rule to each: "From the Walker, at Avyaan's request: Alan's repo is tryalan-ai/alan… Please save this as a standing rule in your memory. No reply needed unless something fails." Each send shows up as a row in the Walker's chat. When asked, it confirms scope: "I meant only your six bots… I didn't message any other bot or anyone else's work."
+
+- Attribution in every relayed message: "From the Walker, at Avyaan's request:". The receiving bot knows the human behind the order.
+
+- Reply policy stated up front: "No reply needed unless something fails." This prevents a flood of acknowledgments.
+
+- Memory as the persistence layer: "save this as a standing rule in your memory."
+
+- Kill switch: "Let's stop all my sessions" → "All stopped… none of them will start again unless you ask."
+
+Psychology Watching bots coordinate (handoffs, holds, escalations, relaying "the owner approved") gives you the feeling of running a team, not a tool. Visible hierarchy, attribution and limits on what a bot can approve keep it from feeling scary or out of control.
+
+## 11. Bot settings = the employee file
+
+A big modal with a left nav in three groups: Access (Sharing, Slack, iMessage), Tools (Connections, Automations, Secrets, Outposts), Behavior (Memory, Usage limits, Pull requests, Analytics).
+
+[IMG: 10-bot-settings]General: a large avatar card ("Change avatar"), inline rename ✎, a reputation link "21 PRs merged ›", channel rows (Slack @siddharth-manager ›, iMessage Set up ›), a free-text Instructions box ("e.g. Keep pull requests small and explain why in the description") and a Danger zone (Archive: "Stop siddharth-manager from responding. You can unarchive it later." / Delete).
+
+[IMG: 11-settings-01-slack]Slack: a 4-step checklist (Add authorization ✓, Add to Slack ✓, Select channels, Share with org members), permissions ("Who can message: People with access", "Allowed channels") and a mock Slack thread showing how the bot behaves there.
+
+[IMG: 11-settings-02-imessage]iMessage: "Set up on this device: Open Messages" or "Set up on your iPhone: Show QR code", plus an example conversation ("anything waiting on me?" → "One thing. The payments fix is ready to review." → "looks good, merge it" → "Merged.").
+
+[IMG: 11-settings-07-memory]Memory: "What siddharth-manager has learned as it works", shown as files (MEMORY = standing preferences, alan-repo = repo gotchas) with descriptions and last-updated times.
+
+[IMG: 11-settings-10-analytics]Analytics: PRs merged 21 · ACUs consumed · "Needs you" resolved 26, plus charts (ACUs over time, merged PRs per day with 7-day and 30-day averages).
+
+ | Tab | Contents | Intern analogy
+
+ | Sharing | Who can use (people + access level, message sources) · What it can access (resources, bots, "open PRs as me") · Security profile (limits network, MCP and git access; org defaults) | Badge access & permissions
+
+ | Connections | MCP servers & plugins ("Browse 235 connections"), Playbooks | Tools they're trained on
+
+ | Automations | Scheduled or triggered tasks ("Resume work stopped by usage quota: every 3 hours at :17 (India Time) · Managed") | Recurring duties
+
+ | Secrets | Keys only this bot can use (it also inherits org secrets) | Personal credentials
+
+ | Outposts | Machines it can run sessions on (e.g. "prasad", "Local Hands") | Their desk / laptop
+
+ | Memory | Files of learned knowledge | Their notebook
+
+ | Usage limits | Who gets charged (Bot creator), on-demand cap "Stops X when it and everything it starts reach this much…", "$2.09 used · resets Dec 18" | Expense budget
+
+ | Pull requests | Sign PRs (footer note "siddharth-manager opened this PR for Supatest") · Open PRs as me | Signature / acting on your behalf
+
+ | Analytics | Output and cost over time | Performance review
+
+## 12. The psychology of the "intern illusion"
+
+The market is moving from "AI tools I operate" to "AI teammates I manage". Here's why Devin's design makes that feel natural, and the principle behind each choice:
+
+ | Principle | How Devin does it | Why it works
+
+ | Anthropomorphic identity | Face, name, first-person voice, DM layout, "Hi, I'm X", colored bubbles | Social cognition kicks in, so delegating feels like trusting a colleague
+
+ | Ownership of outcomes | "Give a Bot an outcome to own… keeps going until it's done" | You hand off a responsibility, not a prompt. That's lower mental load.
+
+ | Legibility / receipts | Screenshots, test chips, diffs, artifacts, "Worked for…" | Trust comes from cheap proof
+
+ | Bounded autonomy | Acts on its own, but asks for decisions with a recommended default | Feels capable but safe, like a good junior who still "checks with you"
+
+ | Attention contract | Needs you inbox, snooze, auto-advance, "Nothing waiting on you" | Removes the urge to babysit. Calm by default.
+
+ | Progress & reward | "28 resolved today", "21 PRs merged", strikethroughs, Done counts | Small wins keep you coming back
+
+ | Accountability | Owns mistakes, flags what's untested, edits old messages when things change | Honesty makes you more forgiving of errors
+
+ | Presence | Slack, iMessage, voice call, ghost-text replies | An intern you can text. It fits into your day.
+
+ | Growth | Visible memory updates, "Should I do this for every fix from now on?" | You see the investment paying off. It gets better at your work.
+
+ | Team & hierarchy | Manager bots, bot teams, broadcasts, relayed decisions | Makes you feel like a leader with leverage, not a lone operator
+
+ | Safety rails | Spend caps, security profile, archive, first-hand approvals, "stop all" | The power is acceptable because it can be undone and has limits
+
+## 13. What Devin gets wrong (Alan should do better)
+
+- Noisy previews: 6 of Avyaan's bots show the same raw "Warning: pull commands for supatest-ai/alan failed…" as their last-message preview. System warnings should never replace the bot's human status line. Show the status line and a small warning badge.
+
+- Broadcast clutter: the Walker's chat shows 6 identical "From the Walker…" rows. Collapse them into one "Sent to 6 bots ✓✓✓✓✓✓" receipt.
+
+- Hidden org chart: there's no visual view of who manages whom. You only infer it from settings checkboxes and thread chips.
+
+- Approval confusion: the owner approved on a card, the manager relayed it, and the worker still asked again. Add an approval source label and let a card approval go straight to every bot that's waiting on it.
+
+- Quota cliffs: work stopped at "Exceeded limit". The bot handled it well (an automation to resume), but there was no warning before it happened. Show budget burn per bot ahead of time.
+
+- Bot IDs in prose: "manager here (bot-fcecbc2c45d…)" leaks internals. Use an identity chip instead.
+
+- Three different names for the worker (Devin, session, child) can confuse people. Pick one term (e.g. "task run" or "shift").
+
+## 14. New patterns for Alan Teammates (beyond Devin)
+
+## A. Team Map (org chart view)
+A canvas showing the human at the top and teammates as avatar nodes, with lines for "manages" and "can message". Each node has a live status ring (idle / working / blocked / needs you) and the current task. Drag a bot onto another to grant management.
+
+## B. Handoff card
+When bot A delegates to bot B, render a structured card in both chats: From → To · Goal · Context · Done-when · Report-back rules · Deadline · Budget, with live status (Accepted / Working / Blocked / Delivered). It replaces the free-text "coordinator handshake".
+
+## C. Approval provenance
+Every approval carries a source: You, on card You, in chat Relayed by manager. A per-bot policy decides which actions need a first-hand approval (merge, spend, deploy, external messages).
+
+## D. Standup digest
+A daily or on-open digest from the manager bot: "Since you left: 7 done, 2 blocked, 3 need you", with one row per teammate (avatar, yesterday, today, blockers). This is the classic intern standup, automated.
+
+## E. Team room (multi-bot channel)
+A shared thread where several teammates and humans talk, with per-message "visible to" scopes. It's great for watching a planner, engineer and tester work through a feature together. Bot-only chatter collapses by default ("12 messages between Planner and Tester").
+
+## F. Escalation ladder
+Worker → its bot → manager bot → human. Each hop is shown, and the human only sees what the manager couldn't resolve. Show "resolved without you: 14" to make the leverage visible.
+
+## G. Trust level per teammate
+A slider from "Ask me first" to "Act, then tell me" to "Act quietly", set per action type. It goes up automatically as the bot builds a track record ("12 merges approved with no changes; promote to auto-merge?").
+
+## H. Personality & working style
+Optional tone presets (concise / detailed / playful), working hours, and "ping me via Slack / iMessage / only in app". These are small touches that make teammates feel distinct.
+
+## I. Budget meter per teammate
+A small fuel gauge on each avatar, warnings at 80%, and a "pause at cap and ask" default instead of a hard stop.
+
+## 15. Build brief for Alan AI (copy-paste this)
+
+ROLE: You are building the "Teammates" experience for Alan AI: persistent AI teammates (bots)
+that own outcomes, run task sessions, collaborate with each other and report to humans.
+Visual + interaction reference: Devin Bots (see screenshots in this report). Aim for that level of
+polish, with the improvements listed in sections 13-14.
+
+=== INFORMATION ARCHITECTURE ===
+Left icon rail: Home, Teammates, Search, Settings.
+Teammates sidebar (top→bottom):
+  1. Header "Teammates" + [+ New teammate] + [… → All teammates, Template library]
+  2. Pinned row: 3 large avatar tiles (selected = highlighted)
+  3. Teammate list: avatar · name · one-line status preview (bot's latest human-readable status,
+     never raw system warnings) · unread dot · small status ring (idle/working/blocked/needs you)
+  4. "Needs you (n)": grouped by type (Decisions, Approvals, Reviews); "x snoozed"; "x resolved today"
+     (expandable, strikethrough). Empty state: "Nothing waiting on you".
+  5. "Tasks": grouped by teammate-defined categories with count; rows show title + status line
+     (time ago · PR/artifact count · Blocked/Over budget/In review in color)
+  6. "Done (n)" collapsed
+Main: sticky identity header (big avatar + name pill; pill shows "· n needs you" in orange),
+  top-right: Teammate settings, Task settings, Toggle side panel.
+  Breadcrumb inside a task: "Teammate › Task title · tags".
+Right side panel (toggle): tabs = Live computer, Changes (diff), Progress (filterable event log,
+  "Watch live"), Files, Terminal, Side chat; "+" opens a launcher with search.
+Extra pages: Home (one big ask box + "Your teammates" grid), All teammates grid
+  ("From you / From teammates" tabs, search, dashed create tile), Template library
+  (category tabs, Featured, cards with icon/author/description/tag/Create ▾/Learn more),
+  Team Map (org chart canvas, NEW).
+
+=== TEAMMATE IDENTITY ===
+- Avatar system: cute robot "faces" in 8+ shapes × 10 colors; readable at 24px and 120px.
+- User chat bubbles take the teammate's color.
+- First message: 3 short bubbles: "Hi, I'm ." / "" /
+  "" + quick-reply chips (e.g. "Put this teammate to work"), chip shows "✓ Picked".
+
+=== CREATE FLOW ===
+Modal: left = live preview card (avatar, editable name, description); right = "What's your goal?
+Give a teammate an outcome to own. It plans the work, starts tasks and keeps going until it's
+done." + searchable template list (title + tagline) + Continue. Template descriptions include
+cadence + proof promise. Teammate can also be created from chat ("tell me its name and job").
+
+=== MESSAGE TYPES (build all as components) ===
+TextGroup (stacked bubbles, name label, timestamp, avatar on last) · UserBubble (tinted) ·
+HoverActions (Copy, Reply/quote, More) · QuoteReply · StructuredAnswer ("Q: … / A") ·
+StatusLabel (● Needs you orange, ● Addressed green, ● Blocked red) · EditedToggle ("Edited/Hide edits") ·
+EntityChip (task, PR, inbox item, teammate, with icon) · ImageProofGrid · CheckChip ("Walkthrough · 5 passed") ·
+ArtifactCard (rendered md/table, Quote in chat, Copy, Download) · WarningCallout (title, body, fix link,
+View output) · InteractiveCard (checklist, picker, save-secret w/ scope toggle, Continue/Skip) ·
+BotThreadChip (faded 1-line: avatar · sender · preview · "↳ n replies" → opens thread view) ·
+CollapsedBotDialogue ("23 messages with ", expands inline with "8 earlier messages") ·
+WorkStep ("Worked for 9m 2s +24 −3", expands to steps: thought/command/output) ·
+MemoryReceipt ("Updated memory: ") · AutomationReceipt ("Created automation: ") ·
+HandoffCard (NEW: From→To, goal, done-when, report rules, budget, live status) ·
+BroadcastReceipt (NEW: "Sent to 6 teammates" + per-recipient ticks) · LongMessage fade + "Read more" ·
+PastedTextFileChip · RunningStatus (" is awaiting instructions").
+
+=== COMPOSER ===
+Placeholder "Ask  to …". Buttons: + (upload files/folder, repos, files, skills, tasks, teammates,
+secrets, @mention teammates), / (commands & skills), capability selector (+ child-task capability),
+mic (voice prompt), call (voice call), send. Ghost-text suggested reply with ↵ to accept.
+When an inbox item is open: banner "Replying to " and placeholder "Ask a question or give direction".
+
+=== NEEDS YOU (INBOX) ===
+Item card overlay: "Needs you i/n" + ↑ ↓ + … (Collapse inbox, Auto-advance toggle) + ×;
+title, age, context, teammate's recommendation ("I'd …"), linked entities; actions: [Dismiss ▾ Snooze:
+1 hour / Tomorrow 9 AM / Next Monday 9 AM / Custom / Indefinitely] [Done] and inline approve/choose buttons.
+Per-teammate inbox + aggregated inbox at manager/home level. Show approval provenance.
+
+=== TEAMMATE-TO-TEAMMATE ===
+- Access grants: Settings › Sharing › "What it can access › Your teammates" checklist + in-chat share card.
+- Manager teammate can: delegate (HandoffCard), track, relay human decisions (with inbox IDs),
+  broadcast standing rules (one BroadcastReceipt, "No reply needed unless something fails"),
+  stop all (kill switch with clear summary).
+- Subordinate chat shows manager messages as BotThreadChips; human can still talk directly.
+- Policy: sensitive actions (merge, spend, deploy, external comms) require first-hand human approval;
+  UI shows "Approval: you, on card" vs "relayed by ".
+- Collapsed-by-default bot chatter; Team Map shows the hierarchy live.
+
+=== SETTINGS MODAL ===
+Left nav groups: General · Access (Sharing [Who can use / What it can access / Security profile],
+Slack, iMessage/WhatsApp) · Tools (Connections, Automations, Secrets, Machines) · Behavior (Memory,
+Trust level NEW, Usage limits, PR/signature, Analytics).
+General: avatar card, inline rename, reputation link ("21 PRs merged ›"), channel rows, Instructions
+textarea, Danger zone (Archive w/ reassurance copy, Delete).
+Analytics: outputs (merged PRs / artifacts), cost, "Needs you resolved", charts with 7/30-day averages.
+
+=== VOICE RULES FOR TEAMMATE REPLIES ===
+2-4 word ack + restated plan; outcome-first with numbers; plain-English root cause; flag untested
+parts; own mistakes; one crisp question when blocked; always "I'd …" recommendation; say what happens
+next and when; tell the human the cheapest way to respond ("approve on the card or reply 'merge'");
+confirm scope on ambiguous commands; offer to make preferences standing rules. No jargon, no IDs in prose.
+
+=== VISUAL STYLE ===
+Dark neutral UI (#0f0f10 / #17171a / #1e1e22 panels, 1px #2a2a30 borders), rounded 14-20px cards,
+generous spacing, Inter-like type, subtle status colors (orange = needs you, green = done/addressed,
+blue = unread/link, red = failed). Calm, minimal, lots of empty space; the avatars bring the personality.
+
+=== ACCEPTANCE CRITERIA ===
+1. A user can create a teammate from a template in <= 3 clicks and get a 3-bubble intro.
+2. A teammate's status preview is always human-readable.
+3. Every blocked state produces exactly one Needs-you item with a recommendation.
+4. A manager teammate can delegate to 2 teammates; both chats show the handoff; human sees a single
+   aggregated inbox; approval provenance is visible.
+5. Proof (images/checks/diffs/artifacts) renders inline in the status message.
+6. Kill switch stops all tasks of a teammate tree and posts a summary.
+7. Light and dark mode; sidebar collapsible; works at 1280px and 1440px.
+
+## 16. Appendix
+
+## 16.1 Devin's template catalog (verbatim)
+
+ | Template | Tagline | Job description
+
+ | Start from scratch | A blank Bot | Create your own Bot and tell it the outcome you want
+
+ | Software Factory | Pull requests you merge | Finds bugs, polish, performance and refactoring work in the product area you name and opens one small pull request for each, with proof that it works. It learns from what you merge and close, and keeps your review queue filled.
+
+ | Anomaly Watcher | Flags unusual product data | Finds problems in your product data that no monitor is watching yet, and who owns them. Twice a day it looks through your product and business data, then posts what it found and why it matters.
+
+ | Code Reaper | Removes dead code | Finds code nothing uses any more and removes it, one safe pull request at a time. It looks once a week and shows why each removal is safe.
+
+ | Workflow Importer | Takes over an existing agent | Takes over the setup you already have in another agent: its rules and prompts, the apps and services it is connected to, and the workflows it runs.
+
+ | Chief of Staff | Updates and follow-ups | Watches your channels, posts the updates and hands work to the rest of the team. It follows the work it hands off until that work is done.
+
+ | DevinDash | — | Orders food for you and your team on DoorDash. It finds what's open, builds the cart and gets it ordered.
+
+ | Migration Engineer | Plans and runs migrations | Owns one big project or migration, shipped as small, tracked pull requests. It tracks them in one place and tells you how it is going and what is stuck.
+
+ | Latency Optimizer | Speeds up slow paths | Finds your slowest API endpoints, jobs and queries and speeds them up. Once a week it tries a fix for the worst one and opens a small pull request with the speed before and after.
+
+ | QA Engineer | Tests pull requests in a browser | Tests each pull request in a real browser and posts the video. It reports what passed and what failed on the pull request.
+
+ | iOS Engineer | Ships iOS features | Builds iOS features in SwiftUI and ships them to TestFlight…
+
+ | Android Engineer | Ships Android features | Builds Android features in Kotlin and ships them to internal testing…
+
+ | Internal Tools Engineer | Builds internal tools | Builds the internal tool your team describes and runs it. It shows the tool working, keeps it running and updates it when you ask.
+
+ | Data Analyst | Answers data questions | Answers data questions with the chart and the query behind it. It also tells you about anything in the data that could affect the answer.
+
+ | Devin Coach | Finds where Devin gets stuck | Reports where Devin got stuck this week and what to teach it. For each problem it suggests one fix, like a note, a skill or a setup change.
+
+ | Code Health Engineer | Keeps dependencies current | Removes stale flags, updates old dependencies and patches CVEs. Once a month it opens a small pull request for each fix and shows why it is safe.
+
+ | Technical Writer | Keeps docs current | Keeps each repo's wiki and diagrams in step with main…
+
+ | Compliance Engineer | Keeps control evidence current | Collects control evidence from your code and keeps it current. It warns you when a control no longer holds.
+
+ | Poke | Poke vibes, but Devin under the hood | the poke from your texts, now doing real engineering. fixes the bug, opens the pr, chases the review, and has opinions about all of it
+
+ | Product Engineer | Builds features and fixes bugs | Takes a ticket or a request all the way to a tested pull request and sees it through review.
+
+## 16.2 Suggested data model for Alan
+
+Teammate { id, name, avatar{shape,color}, goal, templateId, instructions, channels[slack,imessage,voice],
+  access{ users[], teammates[], resources[] }, trustPolicy{ action → ask|act_then_tell|silent },
+  memory: File[], automations[], budget{ cap, used, resetsAt }, stats{ outputs, resolvedNeedsYou, cost },
+  status: idle|working|blocked|needs_you, pinned:boolean, archived:boolean }
+Task (session) { id, teammateId, title, category, status: active|inactive|in_review|blocked|over_budget|done,
+  steps: WorkStep[], artifacts[], prs[], tags[], machineId }
+InboxItem { id, teammateId, taskId?, type: decision|approval|review, title, context, recommendation,
+  options[], status: open|snoozed|done|dismissed, snoozeUntil?, approval{ by, via: card|chat|relayed } }
+Message { id, threadId, author{ kind: human|teammate|worker, id }, kind: text|card|artifact|status|
+  thread_chip|step|receipt|handoff|broadcast, payload, statusLabel?, edits[], quoteOf? }
+Link { fromTeammate, toTeammate, relation: manages|can_message, grantedBy, grantedAt }
+Handoff { id, from, to, goal, context, doneWhen, reportRules, deadline?, budget?, status }
+
+## 16.3 Glossary (Devin → suggested Alan term)
+
+ | Devin | Alan
+
+ | Bot | Teammate
+
+ | Session / child / Devin | Task (worker run)
+
+ | Needs you | Needs you (keep it, it's excellent)
+
+ | Outpost | Machine / Workspace
+
+ | ACUs | Credits
+
+ | Manager bot / Bot team | Lead teammate / Squad
+
+Note: Devin also has a bot called "Devin Hillclimb" with an unread message about an "Alan teammates parity report". I left it unopened so it stays unread for you. It's probably worth reading next to this report.
+

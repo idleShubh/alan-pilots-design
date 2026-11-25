@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+backup-r*/
+# keep only the newest shareable build; older rounds stay local
+out/alan-*-r[0-9]*.html
+!out/alan-pilots-prototype-r43.html

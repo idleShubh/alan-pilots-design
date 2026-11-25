@@ -1,0 +1,206 @@
+/* Alan Pilots — first-run onboarding. Alan tokens only; subtle motion (fade/rise + the monsters' own blink). */
+#onb{position:relative;z-index:80}
+.o-scrim{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:color-mix(in srgb,var(--background) 40%,rgba(0,0,0,.42));backdrop-filter:blur(3px);animation:o-fade .2s ease}
+.o-card{position:relative;width:min(720px,94vw);background:var(--background);border:1px solid var(--border);border-radius:var(--r-2xl,20px);box-shadow:var(--shadow-xl);overflow:hidden;animation:o-rise .28s var(--ease,cubic-bezier(.2,.8,.2,1))}
+.o-x{position:absolute;top:12px;right:12px;z-index:2;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted-foreground);background:transparent;border:0}
+.o-x:hover{background:var(--hover);color:var(--foreground)}
+
+/* media stage: the muted canvas with a soft glow, like the Alan home */
+.o-media{position:relative;height:316px;background:var(--canvas-inset,var(--muted));border-bottom:1px solid var(--border);overflow:hidden}
+.o-media::before{content:"";position:absolute;inset:-40% -10% auto;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow,#D95926) 16%,transparent),transparent);pointer-events:none}
+.o-media>*{animation:o-in .45s var(--ease,ease) both;animation-delay:var(--d,0s)}
+.o-text{padding:20px 24px 4px}
+.o-text h2{margin:0 0 6px;font:600 19px/1.25 var(--font-sans);letter-spacing:-.01em;color:var(--foreground);animation:o-in .35s ease both}
+.o-text p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted-foreground);max-width:560px;animation:o-in .35s ease .06s both}
+.o-foot{display:flex;align-items:center;gap:8px;padding:18px 20px 18px 24px}
+.o-foot .grow{flex:1}
+.o-dots{display:flex;gap:5px;align-items:center}
+.o-dots i{width:5px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--foreground) 22%,transparent);transition:width .25s var(--ease,ease),background .25s}
+.o-dots i.on{width:16px;background:var(--foreground)}
+.o-cta{height:32px;padding:0 14px;border-radius:999px;font-size:13px}
+.o-cta kbd{font:500 11px var(--font-sans);opacity:.6;margin-left:2px}
+.o-back{height:32px;border-radius:999px}
+
+/* slide 1: outcome → Pilot → sessions → ask */
+.m-outcome{--glow:#D95926;display:grid;grid-template-columns:1fr;justify-items:center;padding-top:22px}
+.o-you{width:22px;height:22px;border-radius:50%;background:var(--foreground);color:var(--background);font:700 9.5px/22px var(--font-sans);text-align:center;flex:none}
+.o-goal{display:inline-flex;gap:8px;align-items:center;height:34px;padding:0 14px 0 6px;border-radius:999px;background:var(--background);border:1px solid var(--border);box-shadow:var(--shadow-sm);font-size:13px;font-weight:500;color:var(--foreground)}
+.o-wire{width:1px;height:14px;background:var(--border)}
+.o-lead{display:flex;align-items:center;gap:10px;margin:-4px 0 4px}
+.o-lead .mbw{line-height:0}
+.o-cap{display:flex;flex-direction:column;font-size:12.5px;color:var(--foreground)}
+.o-cap small{color:var(--muted-foreground);font-size:11.5px}
+.o-runs{display:flex;flex-direction:column;gap:6px;width:min(440px,86%)}
+.o-runs>*{animation:o-in .4s var(--ease,ease) both;animation-delay:var(--d,0s)}
+.o-run,.o-ask{display:flex;align-items:center;gap:9px;height:32px;padding:0 11px;border-radius:10px;background:var(--background);border:1px solid var(--border);font-size:12.5px;color:var(--foreground)}
+.o-run .t,.o-ask .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-run .m{display:inline-flex;gap:4px;align-items:center;color:var(--muted-foreground);font-size:11.5px}
+.o-dot{width:7px;height:7px;border-radius:50%;background:var(--muted-foreground)}
+.o-dot.ok{background:var(--success)}
+.o-ask{height:auto;min-height:36px;padding:6px 6px 6px 11px;border-color:color-mix(in srgb,var(--warning) 45%,var(--border));background:color-mix(in srgb,var(--warning) 6%,var(--background))}
+.o-ask .t{white-space:normal;line-height:1.35}
+.o-bang{width:16px;height:16px;border-radius:50%;background:var(--warning);color:#fff;font:700 10px/16px var(--font-sans);text-align:center;flex:none}
+.o-btn{height:24px;padding:0 10px;border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;flex:none}
+
+/* slide 2: three specialists, handoffs, notebooks */
+.m-team{--glow:#3774BE;display:flex;align-items:center;justify-content:center;gap:0;padding:0 26px}
+.o-pc{width:184px;flex:none;background:var(--background);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px}
+.o-pc .h{display:flex;gap:9px;align-items:center;justify-content:center;text-align:center}
+.o-pbody{height:78px;display:grid;place-items:end center;line-height:0;margin:-2px 0 -4px}
+.o-pc .h span{align-items:center}
+.o-pc .h span{display:flex;flex-direction:column;font-size:13px;color:var(--foreground);line-height:1.25}
+.o-pc .h small{font-size:11.5px;color:var(--muted-foreground)}
+.o-pc .did{font-size:12px;color:var(--foreground);padding:7px 9px;border-radius:8px;background:var(--muted)}
+.o-pc .note{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.35;color:var(--muted-foreground);animation:o-in .4s ease both;animation-delay:var(--d,0s)}
+.o-pc .note svg{flex:none;margin-top:2px;color:var(--foreground)}
+.o-hand{width:34px;height:1px;background:var(--border);position:relative;flex:none}
+.o-hand i{position:absolute;top:-2px;left:0;width:5px;height:5px;border-radius:50%;background:var(--foreground);opacity:.55;animation:o-travel 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+
+/* slide 3: a Slack thread */
+.m-slack{--glow:#14854E;display:grid;place-items:center}
+.o-slack{width:min(470px,88%);background:var(--background);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-md);padding:10px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.o-slack .sh{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--foreground);padding-bottom:8px;border-bottom:1px solid var(--border)}
+.o-slack .msg{display:flex;gap:10px;align-items:flex-start;animation:o-in .4s ease both;animation-delay:var(--d,0s)}
+.o-slack .msg .o-you{width:30px;height:30px;line-height:30px;border-radius:8px;font-size:11px}
+.o-slack .msg.reply{margin-left:22px}
+.o-slack .n{display:flex;gap:6px;align-items:baseline;font-size:13px;color:var(--foreground)}
+.o-slack .n small{font-size:11px;color:var(--muted-foreground)}
+.o-slack .app{font:600 9px/1 var(--font-sans);padding:2px 4px;border-radius:4px;background:var(--muted);color:var(--muted-foreground)}
+.o-slack p{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--foreground)}
+.o-slack .ment{color:var(--link,var(--info));background:color-mix(in srgb,var(--info) 12%,transparent);border-radius:4px;padding:0 3px}
+.o-slack .lnk{color:var(--link,var(--info));text-decoration:underline}
+.o-slack .sbtns{display:flex;gap:6px;margin-top:7px}
+.o-slack .sbtns span{height:24px;padding:0 10px;border-radius:6px;border:1px solid var(--border);font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;color:var(--foreground)}
+.o-slack .sbtns .pri{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+
+/* first-chat coach note */
+.o-coach{position:fixed;z-index:81;width:280px;background:var(--foreground);color:var(--background);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow-xl);animation:o-in .3s ease both}
+.o-coach b{font-size:13px}
+.o-coach p{margin:4px 0 10px;font-size:12.5px;line-height:1.45;opacity:.85}
+.o-coach .r{display:flex;justify-content:flex-end}
+.o-coach .btn.primary{background:var(--background);color:var(--foreground);border-color:var(--background)}
+
+@keyframes o-fade{from{opacity:0}}
+@keyframes o-rise{from{opacity:0;transform:translateY(6px) scale(.99)}}
+@keyframes o-in{from{opacity:0;transform:translateY(4px)}}
+@keyframes o-travel{0%{left:0;opacity:0}20%{opacity:.6}80%{opacity:.6}100%{left:calc(100% - 5px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#onb *{animation:none!important;transition:none!important}}
+
+
+/* step indicator: the current step is a small paper plane */
+.o-dots .on{display:grid;place-items:center;width:16px;height:16px;color:var(--foreground);animation:o-in .3s ease both}
+.o-dots i.past{background:color-mix(in srgb,var(--foreground) 45%,transparent)}
+@keyframes o-settle{from{opacity:0;transform:scale(1.035)}}
+@keyframes o-draw{to{stroke-dashoffset:0}}
+@keyframes o-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes o-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes o-tag{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,-50%)}}
+
+/* cover: the launch poster, full bleed */
+.o-poster{line-height:0;background:#111;border-bottom:1px solid var(--border)}
+.o-poster img{width:100%;height:auto;display:block;animation:o-in .45s ease both}
+.o-card:has(.o-poster) .o-foot{padding-top:16px}
+.o-card:has(.o-poster) .o-x{color:rgba(255,255,255,.75)}
+.o-card:has(.o-poster) .o-x:hover{color:#fff;background:rgba(255,255,255,.12)}
+
+/* side-by-side cards: text left, live illustration right */
+.o-card.o-split{width:min(960px,95vw);display:grid;grid-template-columns:330px 1fr;min-height:440px}
+.o-split .o-left{display:flex;flex-direction:column;justify-content:space-between;padding:36px 0 0;border-right:1px solid var(--border)}
+.o-split .o-text{padding:0 28px}
+.o-split .o-text h2{font-size:24px;line-height:1.18;letter-spacing:-.02em;margin:10px 0 10px;text-wrap:balance}
+.o-split .o-text p{font-size:14px;line-height:1.55;text-wrap:pretty}
+.o-step{font:500 11px var(--font-mono);color:var(--muted-foreground);letter-spacing:.04em}
+.o-split .o-foot{padding:18px 20px 20px 28px}
+.o-split .o-right{position:relative;min-width:0}
+.o-split .o-media{height:100%;min-height:440px;border-bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.o-split .m-outcome{display:flex;padding-top:0}
+.o-split .o-runs{width:min(440px,88%)}
+.o-split .m-team{flex-direction:row;padding:0 18px}
+.o-split .o-pc{width:150px;padding:10px}
+.o-split .o-hand{width:20px}
+.o-split .o-slack{width:min(470px,90%)}
+.o-split .o-x{z-index:3}
+
+/* ---------- r31: one frame for all four cards ---------- */
+.o-scrim{animation:none}
+.o-scrim.o-enter{animation:o-fade .2s ease}
+.o-card.o-frame{width:min(960px,95vw);height:min(520px,88vh);animation:none;display:block}
+.o-scrim.o-enter .o-card.o-frame{animation:o-rise .28s var(--ease,cubic-bezier(.2,.8,.2,1))}
+.o-frame .o-stagebox{position:absolute;inset:0;display:grid;grid-template-columns:1fr 340px;animation:o-swap .3s ease both}
+@keyframes o-swap{from{opacity:0}}
+/* art column (left) */
+.o-art-col{position:relative;min-width:0;overflow:hidden;border-right:1px solid var(--border)}
+.o-art-col .o-media{height:100%;min-height:0;border-bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.o-art-col .m-outcome{display:flex;padding-top:0}
+.o-art-col .o-runs{width:min(440px,86%)}
+.o-art-col .m-team{flex-direction:row;padding:0 18px}
+.o-art-col .o-pc{width:150px;padding:10px}
+.o-art-col .o-hand{width:20px}
+.o-art-col .o-slack{width:min(470px,88%)}
+/* text column (right) */
+.o-text-col{display:flex;flex-direction:column;justify-content:space-between;padding-top:44px;min-width:0}
+.o-text-col .o-text{padding:0 32px}
+.o-text-col .o-text h2{font:600 24px/1.18 var(--font-sans);letter-spacing:-.02em;margin:10px 0 10px;text-wrap:balance}
+.o-text-col .o-text p{font-size:14px;line-height:1.55;text-wrap:pretty;max-width:none}
+.o-text-col .o-foot,.o-is-cover .o-foot{padding:20px 24px 22px 32px}
+.o-frame .o-x{z-index:4}
+/* cover: the poster fills the frame; the footer sits where it sits on every other card */
+.o-is-cover .o-stagebox{display:block}
+.o-is-cover .o-poster{position:absolute;inset:0;border-bottom:0;background:#0f0f10}
+.o-is-cover .o-poster img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.o-is-cover .o-foot{position:absolute;right:0;bottom:0;width:340px;box-sizing:border-box}
+.o-is-cover .o-poster::after{content:"";position:absolute;inset:auto 0 0 0;height:110px;background:linear-gradient(transparent,rgba(12,12,13,.72));pointer-events:none}
+.o-is-cover .o-dots i{background:rgba(255,255,255,.35)}
+.o-is-cover .o-dots .on{color:#fff}
+.o-is-cover .o-cta{background:#fff;color:#111;border-color:#fff}
+.o-is-cover .o-x{color:rgba(255,255,255,.75)}
+
+/* ---------- r32: toned down (≈12% smaller) ---------- */
+.o-card.o-frame{width:min(840px,94vw);height:min(456px,86vh);border-radius:18px}
+.o-frame .o-stagebox{grid-template-columns:1fr 300px}
+.o-is-cover .o-foot{width:300px}
+.o-text-col{padding-top:36px}
+.o-text-col .o-text{padding:0 26px}
+.o-text-col .o-text h2{font-size:21px;margin:8px 0 8px}
+.o-text-col .o-text p{font-size:13px;line-height:1.5}
+.o-text-col .o-foot,.o-is-cover .o-foot{padding:16px 18px 18px 26px}
+.o-frame .o-cta,.o-frame .o-back{height:30px;font-size:12.5px;padding:0 13px}
+.o-frame .o-x{top:10px;right:10px}
+/* illustrations, scaled to the smaller art column */
+.o-art-col .o-media>*{transform-origin:50% 50%}
+.o-art-col .m-outcome>*,.o-art-col .m-team>*,.o-art-col .m-slack>*{zoom:.9}
+.o-art-col .o-pc{width:140px}
+.o-art-col .o-hand{width:16px}
+
+/* ---------- cover: the original poster, alive (r40) ---------- */
+.o-poster.cv{overflow:hidden;background:#0f0f10}
+.cv-stage{position:absolute;left:0;width:100%;aspect-ratio:16/9;top:50%;transform:translateY(-50%);animation:cv-drift 20s ease-in-out infinite alternate}
+@keyframes cv-drift{from{transform:translateY(-50%) scale(1)}to{transform:translateY(-50.6%) scale(1.022)}}
+.cv-stage .cv-base{position:absolute;inset:0;width:100%;height:100%;display:block;animation:none}
+.cv-glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;background:
+  radial-gradient(30% 40% at 22% 70%,rgba(30,140,130,.22),transparent 70%),
+  radial-gradient(30% 40% at 80% 60%,rgba(170,40,100,.20),transparent 70%);animation:cv-glow 14s ease-in-out infinite alternate}
+@keyframes cv-glow{to{opacity:.95;transform:translate(1.5%,-1%)}}
+.cv-plane,.cv-sparks{position:absolute;display:block;max-width:none}
+.cv-plane{animation:cv-glide 4.8s ease-in-out infinite;transform-origin:30% 60%}
+@keyframes cv-glide{0%,100%{transform:translate(0,0) rotate(0)}35%{transform:translate(1.5%,-9%) rotate(-2.5deg)}70%{transform:translate(-1%,4%) rotate(1.5deg)}}
+.cv-sparks{transform-origin:0 50%;animation:cv-twinkle 2.4s ease-in-out infinite}
+@keyframes cv-twinkle{0%,100%{opacity:1;transform:scale(1)}45%{opacity:.35;transform:scale(.88)}60%{opacity:1;transform:scale(1.06)}}
+.cv-lid{position:absolute;display:block;background:var(--lc);border-radius:50%;transform:scaleY(0);transform-origin:50% 0;animation:cv-blink 5s infinite}
+@keyframes cv-blink{0%,93%,100%{transform:scaleY(0)}95.5%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.cv-stage,.cv-glow,.cv-plane,.cv-sparks,.cv-lid{animation:none!important}.cv-stage{transform:translateY(-50%)}}
+
+/* paper planes: the one in flight glides and banks; the one on the floor teeters, then hops as if ready to launch */
+.cv-gplane{position:absolute;display:block;max-width:none;transform-origin:85% 90%;animation:cv-teeter 5.6s ease-in-out infinite}
+@keyframes cv-teeter{0%,100%{transform:rotate(0) translateY(0)}18%{transform:rotate(-3deg)}32%{transform:rotate(1.5deg)}
+  60%{transform:rotate(0) translateY(0)}68%{transform:rotate(-7deg) translateY(-14%)}76%{transform:rotate(1deg) translateY(0)}82%{transform:rotate(-1deg)}}
+.cv-plane{animation:cv-glide2 4.2s ease-in-out infinite}
+@keyframes cv-glide2{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(3%,-14%) rotate(-4deg)}50%{transform:translate(5%,-4%) rotate(1deg)}75%{transform:translate(1%,8%) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.cv-gplane{animation:none!important}}
+
+/* r43: the poster's generic image fade-in was overriding these; scope them so they actually play */
+.o-poster.cv img.cv-plane{animation:cv-glide2 4.2s ease-in-out infinite}
+.o-poster.cv img.cv-gplane{animation:cv-teeter 5.6s ease-in-out infinite}
+.o-poster.cv img.cv-sparks{animation:cv-twinkle 2.4s ease-in-out infinite}
+.o-poster.cv img.cv-base{animation:none}
+@media (prefers-reduced-motion:reduce){.o-poster.cv img.cv-plane,.o-poster.cv img.cv-gplane,.o-poster.cv img.cv-sparks{animation:none}}

@@ -1,0 +1,441 @@
+
+
+Capy Captains: UI/UX Teardown & Build Brief for Alan AI Teammates
+
+## Capy Captains: full UI/UX teardown and build brief for Alan AI Teammates
+
+This is a full walkthrough of Capy (capy.ai), where persistent AI agents are called Captains. Each Captain runs a crew of worker threads, files issues, opens PRs, keeps files in a shared Drive, and reports to a human. It's the companion to the Devin Bots teardown. Section 13 compares the two directly, and Section 15 is a build brief you can paste into Alan AI.
+
+Captured 20 Nov 2026 from the Supatest org on capy.ai (live captains: Code Quality, Performance, Small Fixes, CTO, Architect, Cloud Revamp, Devin Hillclimb). Nothing was created, sent, saved, merged or changed. All screenshots are real.
+
+Contents
+
+- TL;DR: what Capy does differently
+
+- The mental model: Captain → Crew → Threads
+
+- App shell & layout
+
+- Captain identity & creation
+
+- The Captain conversation
+
+- Crew delegation (bot-to-bot)
+
+- Reports, Drive & CREW.md
+
+- The right pane: Overview & Issues
+
+- Work surfaces: Threads, Issues, PRs, Automations, Explore
+
+- "Needs you" & notifications
+
+- Settings & controls
+
+- Voice & copywriting
+
+- Capy vs Devin: side by side
+
+- What Alan should take from each
+
+- Build brief for Alan AI (copy-paste)
+
+## 1. TL;DR: what Capy does differently
+
+- Any thread can become a teammate. A normal chat thread has a "Promote to Captain" option, and a Captain can be "Demoted" back. A teammate is just a thread that has been promoted.
+
+- Captain → Crew → Threads → Subagents. A Captain plans, files issues, and starts crew threads (HOME-33, HOME-35…). Those threads can start subagents (concurrency 8, depth 3 by default).
+
+- Linear-style issues are the shared language between bots. Every piece of work is an issue (SUP-37) linked to the thread doing it (HOME-34) and the PR it produced (alan#2449). The Captain, its crew and the human all coordinate through issues.
+
+- Written rules for the crew. Each Captain writes a CREW.md (rules for its workers: how work lands, how to verify, how to report) and a NOTES.md (its own charter and memory) into a shared Drive.
+
+- Every worker reports in the same format: Outcome / PR / Needs / Cost / Lesson, saved as reports/HOME-35.md and shown as preview cards in the Captain's Drive.
+
+- The chat reads like a document. The Captain writes long-form text with no bubbles. The human's messages are small grey pills on the right. Crew activity collapses into one-line dividers: "HOME-35 finished, worked for 10m 59s".
+
+- Visible running cost. The cost sits in the header ($25.64), next to a token budget meter (116.6K of 400K, 29%), and every report has a "Cost" line ($0.31, 145 turns).
+
+- Capybara avatars with accessories (helmets, glasses, captain's hat). You can pick Capy, Emoji or Custom avatars and a named background color ("Godmode Red", "Yuzu Yellow").
+
+- The right pane is the Captain's dashboard: Needs you · In progress (issue ↔ thread) · Threads · Subagents · Pull requests · Drive.
+
+- Hard rules on merging. "Never push to main and never merge a pull request" is a crew rule. The Captain itself says "I don't merge without your word on each PR", which makes it trustworthy by default.
+
+## 2. The mental model: Captain → Crew → Threads
+
+  HUMAN (owner + subscribers)
+     │  chats · approves merges · answers "Needs you" issues · @mentioned by Captains
+     ▼
+  CAPTAIN  "Performance"   (a thread that was promoted; avatar, name, alias for Slack)
+     │  writes CREW.md + NOTES.md · files issues (SUP-xx) · starts crew threads · consolidates
+     ├──► CREW THREAD  HOME-22 "Fix perf gate, migrations, and CI waste"   ↔ issue SUP-23 ↔ PR #2404, #2409
+     │        └─► SUBAGENTS (read-only audits on the Captain's machine when capacity is short)
+     ├──► CREW THREAD  HOME-24 "Fix runtime prompt cache…"                 ↔ SUP-25 ↔ PR #2409
+     ├──► ... "Wave 2": HOME-27 collab, HOME-28 PWA, HOME-29 VS Code, HOME-30 docs
+     └──► DRIVE  handoffs/perf/*.md (briefs) · reports/HOME-xx.md (results) · NOTES.md · CREW.md
+  Other Captains (CTO, Code Quality, Architect…) are aware of each other's "crews" through shared
+  issues and PRs, but they don't message each other directly.
+
+Psychology Capy's metaphor is a ship's captain with a crew, not an intern. You manage a senior lead who manages juniors. It feels less like "babysitting a bot" and more like "having a tech lead". The written CREW.md rules make the lead's standards something you can read.
+
+## 3. App shell & layout
+
+[IMG: 01-landing]Home (/new). Left sidebar: Captains (avatar, name, time, preview; blue preview text means it's waiting on you; a numeric badge counts pending items), Threads (title, project chip "AL alan" / "HO Home", model and machine icons), "Settled 2". Bottom bar: avatar + Threads, Issues, Pull requests, Automations, Explore, Drive icons. Center: Project ▾ · Machine (Cloud) ▾ · Branch (main) ▾ above the composer "Ask anything, / for commands, @ for context", model picker "Particle-1 Medium" and a blue mic button.
+
+ | Zone | Details | Why it matters
+
+ | Captains list | Square capybara avatar · name · relative time (1h, 5h, 1w) · one-line preview. Blue preview = it's asking you something ("Merge #2462 and confirm…", "Provision STAGING_DOGFOOD_PAT, or tell me…"). A badge shows the count of pending items. | The preview is the call to action. You can see what each teammate wants from you without opening it.
+
+ | Threads list | Ad-hoc threads not owned by a Captain, plus "Settled" (archived) folded at the bottom | Bots and one-off tasks live in the same sidebar but are visually separate
+
+ | Sidebar layout setting | "Hybrid shows Captains above threads, Split shows one at a time"; "Pages at top"; editable sidebar pages | Power users can customize it
+
+ | Main pane header | Tabs (Captain + opened crew threads as browser-like tabs, "+" opens another) · cost ($0.02) · ⋯ · expand | Lets you drill into a crew thread without losing the Captain
+
+ | Right pane | Overview / Issues tabs + "+", expand, close; resizable split | A live dashboard of what the Captain owns
+
+ | Composer footer | Machine (Cloud ●), token budget ring, queued-messages count ("2 queued") | Shows run state and capacity
+
+## 4. Captain identity & creation
+
+[IMG: 11-captain-top]Captain header in the chat: large avatar, name, "View Captain" · "Share". First message: "I'm Code Quality. What role should I play for you, and what should I start on?" The human replied with an @mention, and the Captain answered "I'm here, Prasad. What would you like me to review, improve, or build first?"
+
+[IMG: 30-new-captain]New Captain modal: random capybara avatar, Name (placeholder "Captain"), Project, Machine, Model, Access ("Everyone at Supatest" / "Only specific people"), "Add subscriber" ("Subscribers see this in their sidebar and get its notifications"), Owner, and Create Captain.
+
+[IMG: 22-captain-profile]Captain Profile: Name, Alias ("Short name for Slack"), Description, Project, "Crew runs on: Cloud", Crew (0 threads), Owner. Actions: Delete Captain · Demote · Archive · Save.
+
+[IMG: 23-avatar-picker]Avatar picker: Capy / Emojis / Custom tabs, 7 capybara variants with accessories, and named background colors (None, Sapphire Blue, Galaxy Purple, Blushing Pink, Capy Brown, Godmode Red, Pelican Orange, Yuzu Yellow, Olive Hay, Grass Green, Envious Emerald, Custom).
+
+- Two ways to create: "+" next to Captains (blank Captain), or Promote to Captain from any thread's ⋯ menu, which turns a chat that's going well into a long-lived teammate.
+
+- No template gallery for Captains (Devin has 20 templates). Capy relies on the first conversation: the Captain asks "What role should I play for you?" and writes its own charter into NOTES.md.
+
+- Captain options menu: Profile, Share, Open in new tab, Pin, Move to (folders), Tags, Copy link, Fork, Device access, Slack (link), Make this an automation, Mark as unread, Archive, Delete.
+
+[IMG: 96-plain-thread-options]Thread ⋯ menu on a normal thread, showing Promote to Captain, Fork, Device access, Slack link and "Make this an automation" (with keyboard shortcuts U / A / D).
+
+For Alan "Promote to teammate" is a very low-friction way to create a bot: "this chat went well, keep it around as a teammate". Combine it with Devin's goal-first templates. Templates for people starting from scratch, promote for people who discover a teammate while working.
+
+## 5. The Captain conversation
+
+[IMG: 10-captain-codequality]A typical Captain view. A full-width prose report with inline PR chips (alan#2452, with commit SHAs as links), issue chips with status icons (SUP-37 ✓), a "3 threads archived, worked for 57s" divider, and the user's message as a small right-aligned pill. Right pane: Pull requests (branch, +/−) and Drive report cards.
+
+## Message anatomy
+
+ | Element | Example
+
+ | Captain prose (no bubble) | Headline sentence, then paragraphs and numbered lists with bold leads ("Coverage has no gate anywhere. …")
+
+ | User message | Grey rounded pill, right-aligned ("Go ahead and merge whatever mergeable PRs we have")
+
+ | Work divider | "Worked for 6m 19s, 2 failed ⓧ". Expands into a step list: "Thought for 3s", "Listed projects, Code Quality's crew, and drive", "Cloning the alan repository 26s", "Ran 4 commands", "Wrote CREW.md +24 −0", "Filed 2 issues and created 1 thread"
+
+ | Crew event divider | "HOME-33 finished, worked for 7m 30s" · "HOME-24 and HOME-22 finished…" · "3 threads archived" · "HOME-18 and Subagent 1 failed"
+
+ | System divider | "☁ Idle workspace cleared after 41 days, the next run starts fresh from Setup"
+
+ | Entity chips | PRs (alan#2449), commits (8307304), issues with status icon (SUP-37), threads (HOME-35 with folder icon), files (function-size.json)
+
+ | @mention of the human | "@Prasad Pilla #2376 isn't a bug — … It needs a credential only you can provide"
+
+ | Billing card | "Your organization is out of credits · [Add credits] [Switch to a free model]", repeated for each failed thread
+
+ | Setup / build card | "Saved the Setup, version 2 and started a test build · Edited Initialize script +11 −4 · ✓ Test build Succeeded 1m 50s"
+
+ | "N messages" jump | A floating "↓ 1 message" button when new content arrives below
+
+[IMG: 12-steps-expanded]Expanded work log: each step has a duration, and failures are flagged with a red ⓧ ("couldn't read NOTES.md (1 failed), and read git state failed (exit 128)").
+
+[IMG: 13-captain-spawns-threads]Delegation appears as steps in the log: "Wrote CREW.md", "Wrote NOTES.md", "Filed 2 issues and created 1 thread", "Listed Code Quality's crew", "Checked remote and created HOME-33: Measure real test coverage".
+
+[IMG: 41-out-of-credits]Failures show as cards with one-click fixes: "Your organization is out of credits · Add credits · Switch to a free model". The Captain also explains capacity limits ("machine memory budget is saturated (128 of 128 GB)… folded… into read-only subagents on my own machine").
+
+[IMG: 95-plain-thread]A plain thread with structured action cards: "Saved the Setup, version 2 and started a test build" (Edited Initialize script +11 −4, ✓ Test build Succeeded 1m 50s) and "Started a snapshot build ✓ Succeeded".
+
+Psychology Capy's Captains write like a senior engineer's status memo: long, specific, full of numbers ("673→657", "30,008ms to 504ms"). That signals competence and rigor. The trade-off is more reading. Devin's short bubbles feel friendlier, while Capy's memos feel more authoritative.
+
+## 6. Crew delegation (the bot-to-bot model)
+
+Capy's bots talk to each other mainly Captain ↔ its own crew threads. The Captain writes a brief, starts a thread tied to an issue, and the thread reports back in the standard format.
+
+[IMG: 50-crew-thread]Clicking a crew thread opens it as a second tab next to the Captain. The Captain's instruction shows as a bubble with its avatar and name ("Performance 2:50 PM: Prasad merged #2426… Resume for one job: rebase your two PRs… Push with exact --force-with-lease, disclose it… Do not merge. If a rebase conflict touches a file another PR owns, stop and tell me instead of resolving it."). Hovering a thread row shows a card with project, machine, model, linked issue and PRs.
+
+## Patterns in the Captain → crew messages
+
+- Exact, bounded instructions: branch, SHA, commands to run, and what not to do ("Do not raise the value, do not edit openRun… do not add anything else to the commit").
+
+- Stop conditions: "If a rebase conflict touches a file another PR owns, stop and tell me instead of resolving it."
+
+- Ownership routing: "You own the guardrails work, so this is yours to land. HOME-24's machine will not boot…", which moves work between crew members.
+
+- De-duplication across crews: "#2400, #2401, #2402 and #2408 are working the same access-resolution path… I've told HOME-23 to read those four diffs and drop its version if one of them already covers it, so we don't land the same fix twice."
+
+- Standing down: "I stood our own split PR down rather than fight it… Closed it with the reasoning and kept the branch as a fallback."
+
+- Waves: "Wave 2 is started in parallel: HOME-27 collab server…, HOME-28 mobile PWA…"
+
+- Correcting itself: "Correction to my last message: hold off on 2409 for a moment…"
+
+- Crew rules respected: "Both pull requests are green and MERGEABLE / CLEAN… Neither is merged, per the crew rule."
+
+Gap Unlike Devin (manager bot → other bots, with explicit access grants), Capy's Captains don't message other Captains. They're aware of other crews ("belong to other crews", "PR 2428 in the Performance crew") and coordinate through shared issues and PRs. There's no captain-to-captain handoff UI.
+
+## 7. Reports, Drive & CREW.md (the memory and contract layer)
+
+[IMG: 77-crew-md]CREW.md, the rulebook a Captain writes for its crew. "How work lands" (never push to main, never merge, smallest coherent change, fix the cause not the check, never widen a baseline), "Verification" (run the narrowest gate, numbers measured not estimated), "Reporting" (outcome, PR link, evidence, what you could not verify, open risks, cost; write the same report to reports/<your-code>.md; "Come back only for new scope, a conflict with another thread's files, missing access, or a decision that belongs to the person").
+
+[IMG: 76-drive-performance]A Captain's Drive folder: handoffs/perf/*.md + *.json (briefs per area), reports/HOME-17…30.md (one per crew thread), AUDIT.md, NOTES.md, with a "Recent" card grid of document previews.
+
+[IMG: 75-nav-drive]Capy Drive scopes: per-Captain ("This Captain and its crew"), per-project ("Every thread in Home"), org-wide ("Every thread in the organization"), and personal. Shows file count, size, updated time and a 10 GB quota.
+
+## The standard worker report
+
+HOME-34 — packages/shared full suite hangs at 57 files
+
+Outcome Fixed. 300 files, 3,685 tests, 20.0s… Root cause: …
+
+PR https://github.com/…/pull/2449 (branch capy/make-the-login-shell)… measured before/after
+
+Needs Nothing from you to land this. PR is open, 19 checks pass; I did not merge it.
+
+Cost $0.31 (145 turns, 15.4M tokens)…
+
+Lesson A timeout option on a child process is not a timeout: check killSignal…
+
+NOTES.md is the Captain's own memory. It holds a Charter ("Prasad's brief: he hands me an issue; I drive it to merge, verify it end to end, and come back with proof it works"), State, Next, repo shape, and a list of open issues. It's readable and editable by the human.
+
+For Alan Use the Outcome / PR / Needs / Cost / Lesson report as the standard output for every teammate task. The "Lesson" field is a clever way to build memory: every task ends with something reusable.
+
+## 8. The right pane: the Captain's dashboard
+
+[IMG: 40-captain-performance]Overview for the Performance Captain: In progress 9 (each row: issue title · "SUP-25 with HOME-24…" · priority bars · age · red ! when blocked), Threads 1 (model, code, age, "2 PRs"), Subagents 2, Pull requests 11. Header cost: $25.64.
+
+[IMG: 42-issues-pane]The Issues tab in the pane: All / Assigned to me / Mentioned, grouped by state (In review, Todo, Done, Canceled), sub-issue progress pills ("0/8 ›"), priority bars and age.
+
+[IMG: 60-captain-ask]Small Fixes Captain: the pane shows Needs you 1 ("Staging dogfood failed (#2376) · SUP-39 for Prasad Pilla"). The chat @mentions the human with a diagnosis, and Drive shows NOTES.md and the HOME-36 report. The tab shows a blue dot for unread.
+
+## 9. Work surfaces (global pages)
+
+[IMG: 71-nav-issues]Issues (Linear-style): For you / Assigned to me / Created by me / Mentioned / All. Filter chips ("Assignee is either of Me, Captains I'm in"). Groups: Needs you, In review, In progress, Todo, Done, Canceled. Sub-issue counters (9/10, 2/2).
+
+[IMG: 72-nav-pull-requests]Pull requests: Open / Ready to merge / Merged / All. Rows show the author avatar (human or Capy), the linked thread chip (HOME-22, ALAN-3), +/− and age. "Ready to merge 16".
+
+[IMG: 70-nav-threads]Threads: My / All / Archived, filters ("Participants is Me", "Automations are Hidden"). Captains listed first with codes (ALAN-6, HOME-5), project, model and age.
+
+[IMG: 73-nav-automations]Automations: My / All / Scheduled + Templates (Slack customer bug triage, Slack support question triage, Linear issue to PR, Sentry issue investigation (coming soon), Weekly dependency updates, Custom webhook triage). Any thread can also be turned into an automation from its menu.
+
+[IMG: 74-nav-explore]Explore: a marketplace of Plugins / Skills / Themes. "Recommended for you" is matched to your projects ("Matches files in your projects"), followed by Featured, Popular, Recently added and Monitoring.
+
+Composer menus: + Add to message: Upload attachment (⌘/), Environment variables, People, Captains, Threads, Pull requests, Skills, Devices, Files. Thread configuration: Access, Machine size (4 CPU / 16 GB), Setup and snapshots, Environment variables, MCP servers, Pin, Folder, Tags. Model picker shows the price per model ("Free with ads", "$3 / $15"). Machine: Cloud or "Other devices 2". Project: alan, Home, New project, Manage projects.
+
+## 10. "Needs you" & notifications
+
+- "Needs you" is an issue state, not a separate inbox. It's the first of 8 org-wide states: Needs you, In review, In progress, Waiting, Todo (default), Backlog, Done, Canceled. A Captain moves an issue into "Needs you" and assigns it "for Prasad Pilla".
+
+- It shows up in three places: the Captain's right pane, the Issues page (top group) and the sidebar (blue preview + badge).
+
+- Notifications settings: "How Capy reaches you when a thread comes back". You get system notifications "when a thread finishes or needs you", a completion sound (with custom clips up to 2 MB), a test notification, per-device push and Slack DMs. "Subscribe when you write: Ask".
+
+- Subscribers: other people can subscribe to a Captain to get its notifications and see it in their sidebar. That makes a Captain shared across the team.
+
+[IMG: 87-settings-notifications]Notifications: system notifications, completion sound, custom sound, test notification, subscriptions, devices, push per channel, Slack.
+
+[IMG: 87-settings-issue-states]Issue states: "Needs you" is a first-class state with counts. Org-defined states and labels.
+
+For Alan Capy treats "needs you" as a state of the work item. Devin treats it as a separate inbox item. The strongest version does both: inbox items that are always linked to a work item, so resolving one updates the other.
+
+## 11. Settings & controls
+
+[IMG: 86-settings]Settings has one long left nav: General, Appearance, Profile, Security, Referrals, Experiments, Notifications, Shortcuts, Models, Projects & setup, MCP & plugins, Integrations, Cloud credentials, API, Devices · Agent: Instructions, Skills, Threads, Git & pull requests · Review: Repositories, Agent config · Organization: General, Identity & access, Issue states, Members, Billing, Usage, Activity, Audit log. General covers sidebar layout and mid-run Enter behavior: Steer / Interrupt / Queue.
+
+[IMG: 87-settings-threads]Threads: title instructions, auto-archive idle threads, and Subagents limits: Concurrent subagents 8, Nested subagent depth 3 ("1 means subagents cannot spawn their own"). Each setting has a You / Org override.
+
+[IMG: 87-settings-usage]Usage: spend by model, machine and member; included machine minutes (6,785 of 30,000); per-thread history with cost ("API request path and data layer $8.98").
+
+- Instructions are layered: Organization, Project, You (every project), You in a project, and per Captain. The UI shows "Loaded before the first message… About 14k tokens, 1.3% of the 1M context window".
+
+- Git & PRs: commit author ("You, Capy co-author"), signed commits, branch prefix, open PRs as Draft or Ready, "Open in Capy" button on PRs, and how a thread reacts to human feedback, CI results and conflicts (React / Ignore). There's also a review-bot allowlist.
+
+- Steer / Interrupt / Queue: you can message a working agent mid-run. Enter steers it, ⌘Enter interrupts, ⌥Enter queues. This matters a lot for an "intern" feel: you can redirect without stopping the work.
+
+## 12. Voice & copywriting
+
+ | Pattern | Real quote
+
+ | Ack + plan + promise of a ranked result | "On it. I'll look at what's actually in the repo… and come back with a ranked list of improvements rather than a generic checklist."
+
+ | Refuses to overreach | "I left the other open PRs alone… I'd rather not merge someone else's feature work on a general instruction."
+
+ | Explicit merge discipline | "No — nothing is merged… because I don't merge without your word on each PR."
+
+ | One-word approval path | "Say the word and I'll merge them in that order, naming the head sha I verified for each."
+
+ | Recommendation with reasoning | "My pick is mobile-pwa, because 38% on a surface people use daily is a worse risk than 1,123 long functions."
+
+ | Honest about limits | "Also got skipped honestly: apps/collab-server needs Postgres, and its 25.9% is a floor, not a number."
+
+ | Says no when it should | "Two things I'd explicitly not propose: more lint rules, and splitting files for the sake of it."
+
+ | Escalates what only the human can decide | "…that decision is yours, not mine."
+
+ | Flags surprising findings | "The odd finding: Alan's rules are already over-engineered and its tests are under-measured."
+
+ | Calls out risky agent behavior | "its single documented escape hatch is self-serviceable by agents… an agent applied it to its own PR and merged."
+
+## 13. Capy vs Devin: side by side
+
+ | Dimension | Devin Bots | Capy Captains | Better for Alan
+
+ | Metaphor | Intern / teammate you DM | Captain with a crew (tech lead) | Both: teammates that can also lead squads
+
+ | Creation | Goal-first modal + 20 templates + template library | Blank Captain or Promote any thread; role set in the first chat | Templates and promote
+
+ | Avatar | Robot faces, bot color tints your bubbles | Capybaras with accessories + named background colors; emoji / custom | Devin's color carry-over + Capy's custom options
+
+ | Chat style | Short stacked bubbles, friendly | Long-form memo, no bubbles, very data-rich | Short bubble summary + "expand full report"
+
+ | Work units | Sessions (grouped by bot-defined categories) | Crew threads tied to issues and PRs, plus subagents | Capy: issue ↔ thread ↔ PR linkage
+
+ | Bot-to-bot | Manager bots over other bots, access grants, broadcasts, relayed approvals | Captain → own crew only; other crews coordinate through shared issues and PRs | Devin's hierarchy + Capy's issue-based handoffs
+
+ | Rules for workers | Bot memory + instructions | CREW.md written by the Captain, readable in Drive | Capy
+
+ | Report format | Free-form with proof attachments | Outcome / PR / Needs / Cost / Lesson saved as a file | Capy
+
+ | Needs you | Dedicated inbox: snooze, auto-advance, Done/Dismiss, replying-to composer | An issue state + @mentions + blue sidebar previews | Devin's UX on top of Capy's data model
+
+ | Proof of work | Screenshots, walkthrough chips, live computer, diffs | Numbers, PR/commit/issue chips, build cards | Devin
+
+ | Cost visibility | Per-bot spend cap, analytics | Cost in the header, token budget ring, cost per report, per-thread usage | Capy
+
+ | Mid-run control | Queue command | Steer / Interrupt / Queue keyboard model | Capy
+
+ | Channels | Slack, iMessage, voice call | Slack link, push, desktop app | Devin
+
+ | Shared files | Bot memory files | Drive with scopes (Captain+crew / project / org / personal) | Capy
+
+ | Trust boundary | Won't accept a relayed approval | Crew rule "never merge"; Captain merges only on your word | Both
+
+## 14. What Alan should take from each
+
+## From Capy
+
+- Promote to Teammate on any chat.
+
+- Issue ↔ task ↔ PR linkage as the backbone of collaboration between bots and humans.
+
+- CREW.md-style written rules per teammate, editable by the human, inherited by every task it starts.
+
+- Standard report: Outcome / Deliverable / Needs / Cost / Lesson, saved as a file and shown as a card.
+
+- Dashboard pane: Needs you · In progress · Tasks · Subagents · PRs/Artifacts · Files.
+
+- Running cost + budget ring in the header; cost per finished piece of work.
+
+- Steer / Interrupt / Queue while a teammate is working.
+
+- Scoped Drive (teammate + its crew / project / org / personal).
+
+- Collapsed crew-event dividers ("HOME-35 finished, worked for 10m 59s").
+
+- Tabs for drilling into a sub-task without leaving the teammate.
+
+## From Devin
+
+- Goal-first creation with templates.
+
+- Friendly bubble chat + 3-bubble intro + quick-reply chips.
+
+- A dedicated Needs-you inbox with snooze, auto-advance and a "Replying to…" composer.
+
+- Manager teammates that oversee other teammates, with explicit access grants, a handshake, relayed decisions and broadcasts.
+
+- Approvals must come from the human first-hand for sensitive actions.
+
+- Rich proof: screenshots, walkthrough chips, live computer view.
+
+- Reach: Slack, iMessage, voice.
+
+Capy pitfalls to avoid
+
+- Walls of text. Lead with a 1-2 line summary bubble and fold the memo under "Full report".
+
+- Repeated identical "out of credits" cards (4 in a row). Collapse them into one card that counts the affected tasks.
+
+- No captain-to-captain channel. Alan should support lead ↔ lead handoffs.
+
+- "Needs you" spread across the pane, the Issues page and the sidebar, with no single triage flow. Add Devin-style inbox navigation.
+
+- Mixed identifiers (SUP-37, HOME-34, ALAN-3, alan#2449) are hard to follow. Give each entity type a distinct icon and color, and show a hover card.
+
+## 15. Build brief for Alan AI (copy-paste, combines Capy + Devin)
+
+ROLE: Build "Alan Teammates": persistent AI teammates that own outcomes, lead crews of task agents,
+collaborate with each other and with humans through linked work items, and report back.
+References: Capy Captains (this report) and Devin Bots (previous report). Merge the best of both.
+
+=== CORE OBJECTS ===
+Teammate (promoted from any chat, or created from a template) → owns Outcome
+Task (a worker run, can start subtasks; max concurrency + depth limits) ↔ WorkItem (issue) ↔ Deliverable (PR / doc / artifact)
+CrewRules (CREW.md-like, written by the teammate, editable by the human)
+Notes (teammate memory: Charter / State / Next / Lessons)
+Report (Outcome / Deliverable / Needs / Cost / Lesson) saved to a scoped Drive
+InboxItem (Needs you) always linked to a WorkItem; resolving one updates the other
+
+=== LAYOUT ===
+Sidebar: Teammates (square avatar, name, age, 1-line preview; preview turns ACCENT when it's asking you;
+  numeric badge = pending), Chats (ad-hoc, project chip), Settled (folded).
+  Bottom nav: Chats · Work items · Deliverables/PRs · Automations · Explore · Drive.
+Main: tabbed header (teammate + opened tasks as tabs, "+"), running cost, ⋯, expand.
+  Conversation: teammate posts a 1-2 line SUMMARY BUBBLE, then a foldable FULL REPORT (memo style).
+  Human messages = right pills. Collapsed dividers: "Worked for 6m 19s · 2 failed" (expands to steps),
+  "TASK-35 finished · 10m 59s", "3 tasks archived". Action cards: build/setup cards, billing cards
+  (collapse duplicates into one card with a count), save-secret cards with scope toggles.
+Right pane (dashboard): Needs you · In progress (work item ↔ task, priority, age, blocked flag) · Tasks ·
+  Subagents · Deliverables · Drive (report preview cards). Tabs: Overview / Work items / +.
+Composer: "Ask anything, / for commands, @ for context"; + menu (upload, env vars, people, teammates,
+  tasks, deliverables, skills, devices, files); model picker with price; machine; token budget ring;
+  mid-run keys: Enter = Steer, Cmd+Enter = Interrupt, Alt+Enter = Queue; "N queued" indicator.
+
+=== TEAMMATE CREATION ===
+Paths: (1) "+" → goal-first modal with templates; (2) any chat ⋯ → "Promote to Teammate"; (3) Demote back.
+Profile: avatar (character set + emoji + custom, named background colors), name, alias (for Slack),
+description, project, "Crew runs on" machine, crew count, owner, access (Everyone / Specific people),
+subscribers (see it in their sidebar + get notifications). Actions: Archive, Demote, Delete.
+First message: "I'm . What role should I play for you, and what should I start on?" + quick chips.
+
+=== BOT-TO-BOT ===
+Lead → crew: brief with exact scope, stop conditions ("if X, stop and tell me"), ownership routing,
+  waves of parallel tasks, de-duplication across crews, explicit "do not merge" rules.
+Lead ↔ lead (NEW vs Capy): handoff card (From→To, goal, done-when, report rules, budget, status),
+  access grants (which teammates a lead can read/message), broadcasts collapsed into one receipt.
+Every relayed human decision carries provenance; sensitive actions need a first-hand human approval.
+
+=== NEEDS YOU ===
+Work-item state "Needs you" + assignment "for " + @mention in chat + sidebar accent preview,
+AND a unified inbox overlay (i/n, ↑↓, Snooze presets, Done/Dismiss, Auto-advance, "Replying to…").
+
+=== SETTINGS ===
+Layered instructions (Org / Project / Me / Me-in-project / per Teammate) with a token-cost readout.
+Tasks: auto-archive idle, subagent concurrency and depth (You/Org override). Git/PR: author, signing,
+branch prefix, draft vs ready, react to human feedback / CI / conflicts. Notifications: system,
+sound, push per device, Slack DM, "subscribe when you write". Usage: spend by model/machine/member,
+per-task cost history, included minutes.
+
+=== VOICE ===
+Ack + plan; outcome first with numbers; recommend with reasons ("My pick is X, because…");
+say what you won't do; flag what's untested; one-word approval path ("Say merge and I'll land them
+in this order"); escalate "that decision is yours, not mine"; never merge without explicit approval.
+
+=== ACCEPTANCE ===
+1. Promote a chat to a teammate in 2 clicks; demote back.
+2. Teammate creates rules + notes on first run; human can open and edit both in Drive.
+3. Every task produces a 5-field report card and a file.
+4. Work item ↔ task ↔ deliverable links are clickable everywhere, with hover cards.
+5. Duplicate system cards collapse; summary bubble precedes every long memo.
+6. Steer/Interrupt/Queue works mid-run; queued count visible.
+7. Lead teammate can hand off to another lead with a visible handoff card and provenance.
+
+Notes: The "Architect" Captain had an unread pending item (badge 1), so I didn't open it, to keep it unread for you. The Devin Hillclimb Captain shows "2 queued" messages. I didn't touch them. That Captain's last message is a critique of an Alan Teammates parity report ("The Needs-you loop is fully broken, not partially: teammate-asks.service.ts:191 returns 503…", plus "Outcomes, not sessions", "When to act vs ask", "Cost per outcome"). It's worth reading alongside this report.
+

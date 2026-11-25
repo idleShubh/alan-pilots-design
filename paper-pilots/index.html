@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paper Pilots</title>
+<style>
+  :root { --bg:#fafaf8; --card:#fff; --ink:#20211f; --muted:#6f6f69; --border:#e8e7e2; --track:#f0efea; --lime:#cdea5c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 Geist, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:56px 32px 96px; }
+  h1 { font-size:40px; letter-spacing:-.02em; font-weight:600; margin:0; }
+  .lede { color:var(--muted); font-size:17px; max-width:620px; margin:10px 0 0; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); font-weight:500; margin:64px 0 18px; }
+  .row { display:grid; gap:16px; }
+  .crew { grid-template-columns:repeat(6,1fr); }
+  .tile { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px 10px 16px; text-align:center; cursor:pointer; transition:border-color .15s; }
+  .tile:hover, .tile.on { border-color:var(--ink); }
+  .tile .art { height:96px; display:flex; align-items:center; justify-content:center; }
+  .tile b { display:block; font-weight:600; margin-top:10px; }
+  .tile span { color:var(--muted); font-size:12px; }
+  .states { grid-template-columns:repeat(6,1fr); }
+  .states .tile { cursor:default; }
+  .states .art { height:100px; }
+
+  /* motion: subtle only */
+  .pp-eyes { transform-box:fill-box; transform-origin:center; animation:blink var(--blink,5.2s) infinite; animation-delay:var(--bd,0s); }
+  @keyframes blink { 0%,93%,100% { transform:scaleY(1); } 95.5% { transform:scaleY(.1); } }
+  .pp-idle .pp-plane { animation:bob 4.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-1px); } }
+  .pp-working .pp-plane { transform-box:fill-box; transform-origin:center; animation:fly 2.4s ease-in-out infinite; }
+  @keyframes fly { 0%,100% { transform:rotate(7deg) translateY(0); } 50% { transform:rotate(9deg) translateY(-1.5px); } }
+  .pp-trail { animation:trail 1.2s linear infinite; }
+  @keyframes trail { to { stroke-dashoffset:-10.8; } }
+  .pp-needs .pp-plane { transform-box:fill-box; transform-origin:30% 90%; animation:lean 3.6s ease-in-out infinite; }
+  @keyframes lean { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-3deg); } }
+  .pp-paused { opacity:.72; }
+  .pp-z { animation:zz 3.6s ease-in-out infinite; }
+  @keyframes zz { 50% { opacity:.25; } }
+  .pp-tail { transform-box:fill-box; transform-origin:0 50%; animation:flutter 1.8s ease-in-out infinite; }
+  @keyframes flutter { 50% { transform:skewY(-8deg); } }
+  .pp-small .pp-plane { animation:none !important; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; } }
+
+  /* in Alan */
+  .alan { display:grid; grid-template-columns:260px 1fr; background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; min-height:420px; }
+  .side { border-right:1px solid var(--border); padding:14px 10px; background:#fbfbf9; }
+  .side .head { display:flex; align-items:center; gap:8px; padding:6px 8px 12px; font-weight:600; }
+  .side .head .back { color:var(--muted); }
+  .item { display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:8px; position:relative; }
+  .item:hover, .item.on { background:var(--track); }
+  .item .av { width:22px; height:22px; display:flex; align-items:center; justify-content:center; position:relative; }
+  .item .nm { flex:1; }
+  .item .st { color:var(--muted); font-size:12px; }
+  .pip { position:absolute; right:-2px; bottom:-1px; width:7px; height:7px; border-radius:50%; border:1.5px solid #fbfbf9; }
+  .pip.working { background:var(--ink); animation:pulse 1.6s ease-in-out infinite; }
+  .pip.needs { background:var(--lime); box-shadow:0 0 0 1px var(--ink); }
+  .pip.stuck { background:#e5484d; }
+  .pip.paused { background:#c8c7c1; }
+  .pip.done { background:#30a46c; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  .chat { padding:0; display:flex; flex-direction:column; }
+  .chathead { display:flex; align-items:center; gap:14px; padding:18px 24px; border-bottom:1px solid var(--border); }
+  .chathead .who b { font-size:16px; } .chathead .who div { color:var(--muted); font-size:12px; }
+  .msgs { padding:22px 24px; display:flex; flex-direction:column; gap:14px; flex:1; }
+  .msg { display:flex; gap:10px; align-items:flex-end; max-width:560px; }
+  .bubble { background:var(--track); border-radius:14px 14px 14px 4px; padding:10px 13px; }
+  .msg.me { align-self:flex-end; } .msg.me .bubble { background:var(--ink); color:#fff; border-radius:14px 14px 4px 14px; }
+  .ask { border:1px solid var(--border); background:#fff; }
+  .ask .chips { display:flex; gap:6px; margin-top:8px; }
+  .chip { border:1px solid var(--border); border-radius:999px; padding:3px 10px; font-size:12px; background:#fff; }
+  .composer { margin:0 24px 22px; border:1px solid var(--border); border-radius:14px; padding:12px 14px; color:var(--muted); position:relative; }
+  .composer .perch { position:absolute; right:22px; top:-25px; }
+
+  /* sizes */
+  .ladder { display:flex; align-items:flex-end; gap:40px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px 32px; }
+  .ladder div { text-align:center; color:var(--muted); font-size:12px; }
+  .ladder .a { display:flex; align-items:flex-end; justify-content:center; min-height:20px; margin-bottom:10px; }
+
+  /* builder */
+  .builder { display:grid; grid-template-columns:1fr 1.15fr; gap:0; background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .stage { background:var(--bg); border-right:1px solid var(--border); padding:28px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; min-height:460px; }
+  .stage .big { height:200px; display:flex; align-items:center; justify-content:center; }
+  .stage .name { font-size:22px; font-weight:600; } .stage .trait { color:var(--muted); margin-top:-14px; }
+  .stage .mini { display:flex; gap:22px; align-items:center; color:var(--muted); font-size:12px; }
+  .controls { padding:26px 28px; display:flex; flex-direction:column; gap:18px; }
+  .ctl label { display:block; font-size:12px; color:var(--muted); margin-bottom:7px; }
+  .ctl input[type=text] { width:100%; height:36px; border:1px solid var(--border); border-radius:10px; padding:0 12px; font:inherit; }
+  .seg { display:flex; flex-wrap:wrap; gap:4px; background:var(--track); border-radius:12px; padding:3px; }
+  .seg button { border:0; background:transparent; height:30px; padding:0 11px; border-radius:9px; font:inherit; font-size:13px; color:var(--ink); cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .seg button.on { background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04); }
+  .sw { display:flex; gap:8px; }
+  .sw button { width:26px; height:26px; border-radius:50%; border:1px solid rgba(0,0,0,.12); cursor:pointer; }
+  .sw button.on { box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
+  .actions { display:flex; gap:8px; margin-top:4px; }
+  .btn { height:36px; border-radius:10px; padding:0 14px; font:inherit; font-weight:500; cursor:pointer; border:1px solid var(--border); background:#fff; }
+  .btn.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .note { color:var(--muted); font-size:13px; max-width:760px; }
+  kbd { font:12px ui-monospace,Menlo,monospace; border:1px solid var(--border); border-radius:5px; padding:0 4px; background:#fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Paper Pilots</h1>
+  <p class="lede">Write the job on a paper plane and throw it. It flies off, does the work, and lands back with the result. If it gets stuck, it turns around and looks at you.</p>
+
+  <h2>The crew · names pick the look; click one to edit it</h2>
+  <div class="row crew" id="crew"></div>
+
+  <h2>One story, six states · <span id="statesWho"></span></h2>
+  <div class="row states" id="states"></div>
+
+  <h2>In Alan · 22px in the sidebar, 28px in chat, 56px in the header</h2>
+  <div class="alan">
+    <div class="side">
+      <div class="head"><span class="back">←</span> Pilots</div>
+      <div id="sidelist"></div>
+    </div>
+    <div class="chat">
+      <div class="chathead" id="chathead"></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="composer">Message the pilot… <span class="perch" id="perch"></span></div>
+    </div>
+  </div>
+
+  <h2>Sizes · under 34px the plane simplifies to its shape and bigger eyes</h2>
+  <div class="ladder" id="ladder"></div>
+
+  <h2>Make your own</h2>
+  <div class="builder">
+    <div class="stage">
+      <div class="big" id="big"></div>
+      <div class="name" id="bname"></div>
+      <div class="trait" id="btrait"></div>
+      <div class="mini" id="bmini"></div>
+    </div>
+    <div class="controls">
+      <div class="ctl"><label>Name</label><input type="text" id="name" value="Nova" spellcheck="false"></div>
+      <div class="ctl"><label>Fold · each one has a trait</label><div class="seg" id="c-fold"></div></div>
+      <div class="ctl"><label>Paper</label><div class="sw" id="c-paper"></div></div>
+      <div class="ctl"><label>Eyes</label><div class="seg" id="c-eyes"></div></div>
+      <div class="ctl"><label>One extra</label><div class="seg" id="c-extra"></div></div>
+      <div class="ctl"><label>Preview state</label><div class="seg" id="c-state"></div></div>
+      <div class="actions"><button class="btn" id="shuffle">↻ Fold another</button><button class="btn primary" id="hire">Hire Nova</button></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:18px">Typing a name folds a matching plane, so every Pilot looks finished without opening the builder. Change any part afterwards, or press <kbd>R</kbd> to fold another.</p>
+</main>
+
+<script src="paperpilot.js"></script>
+<script>
+const { paperPilot, pilotFromName, FOLDS, PAPERS, EYES, EXTRAS, STATES } = PaperPilots;
+const $ = (id) => document.getElementById(id);
+
+const CREW = [
+  { name: 'Juno', job: 'Lead',         state: 'working' },
+  { name: 'Ada',  job: 'PR Reviewer',  state: 'needs' },
+  { name: 'Raj',  job: 'QA Tester',    state: 'working' },
+  { name: 'Mae',  job: 'Support Triage', state: 'idle' },
+  { name: 'Mo',   job: 'CI Keeper',    state: 'stuck' },
+  { name: 'Nova', job: 'Docs Keeper',  state: 'done' },
+].map((p, i) => ({ ...p, ...pilotFromName(p.name), i }));
+// hand-tuned so the starter crew shows the range
+Object.assign(CREW[0], { fold: 'finned', paper: 'paper', eyes: 'dot', extra: 'cap' });
+Object.assign(CREW[1], { fold: 'glider', paper: 'coral', eyes: 'shine', extra: 'none' });
+Object.assign(CREW[2], { fold: 'wide', paper: 'teal', eyes: 'oval', extra: 'callsign' });
+Object.assign(CREW[3], { fold: 'stubby', paper: 'violet', eyes: 'shy', extra: 'none' });
+Object.assign(CREW[4], { fold: 'longnose', paper: 'butter', eyes: 'dot', extra: 'scarf' });
+Object.assign(CREW[5], { fold: 'dart', paper: 'lime', eyes: 'sleepy', extra: 'star' });
+
+let sel = 5;
+let draft = { ...CREW[5], state: 'idle' };
+
+const art = (p, size, state) => {
+  const s = paperPilot({ ...p, size, state: state || p.state });
+  // per-pilot blink rhythm
+  return `<span style="--blink:${4.6 + p.i * 0.7}s;--bd:${p.i * 0.9}s;display:inline-flex">${s}</span>`;
+};
+
+function renderCrew() {
+  $('crew').innerHTML = CREW.map((p, i) => `<div class="tile ${i === sel ? 'on' : ''}" data-i="${i}">
+    <div class="art">${art(p, 110, 'idle')}</div><b>${p.name}</b><span>${p.job} · ${FOLDS[p.fold].trait}</span></div>`).join('');
+  $('crew').querySelectorAll('.tile').forEach((t) => t.onclick = () => { sel = +t.dataset.i; draft = { ...CREW[sel], state: 'idle' }; $('name').value = draft.name; renderAll(); });
+}
+
+function renderStates() {
+  const p = draft;
+  $('statesWho').textContent = p.name || 'Pilot';
+  $('states').innerHTML = Object.entries(STATES).map(([k, v]) =>
+    `<div class="tile"><div class="art">${art(p, 92, k)}</div><b>${v.label}</b><span>${v.story}</span></div>`).join('');
+}
+
+const STATUS_TEXT = { idle: 'Idle', working: 'Working', needs: 'Needs you', stuck: 'Stuck', paused: 'Paused', done: 'Done' };
+function renderAlan() {
+  $('sidelist').innerHTML = CREW.map((p, i) => `<div class="item ${i === sel ? 'on' : ''}">
+    <span class="av">${art(p, 22, p.state === 'paused' ? 'paused' : 'idle')}${p.state !== 'idle' ? `<i class="pip ${p.state}"></i>` : ''}</span>
+    <span class="nm">${p.name}</span><span class="st">${STATUS_TEXT[p.state]}</span></div>`).join('');
+  const ada = CREW[1];
+  $('chathead').innerHTML = `${art(ada, 56, 'needs')}<div class="who"><b>${ada.name}</b><div>${ada.job} · ${FOLDS[ada.fold].trait}</div></div>`;
+  $('msgs').innerHTML = `
+    <div class="msg me"><div class="bubble">Review the checkout PR before lunch?</div></div>
+    <div class="msg">${art(ada, 28, 'idle')}<div class="bubble">On it. Folding the diff now.</div></div>
+    <div class="msg">${art(ada, 28, 'idle')}<div class="bubble ask">Two tests touch prod keys. Should I mock them or skip them?
+      <div class="chips"><span class="chip">Mock them</span><span class="chip">Skip for now</span></div></div></div>`;
+  $('perch').innerHTML = art(ada, 30, 'idle');
+}
+
+function renderLadder() {
+  $('ladder').innerHTML = [20, 24, 32, 48, 72, 120].map((s) =>
+    `<div><div class="a">${art(draft, s, 'idle')}</div>${s}px</div>`).join('');
+}
+
+function seg(id, opts, key, labelFn) {
+  $(id).innerHTML = Object.entries(opts).map(([k, v]) =>
+    `<button class="${draft[key] === k ? 'on' : ''}" data-k="${k}">${labelFn ? labelFn(k, v) : v}</button>`).join('');
+  $(id).querySelectorAll('button').forEach((b) => b.onclick = () => { draft[key] = b.dataset.k; commit(); });
+}
+function renderBuilder() {
+  $('big').innerHTML = art(draft, 190, draft.state);
+  $('bname').textContent = draft.name || 'Pilot';
+  $('btrait').textContent = FOLDS[draft.fold].trait;
+  $('bmini').innerHTML = [20, 28, 48].map((s) => `<span>${art(draft, s, 'idle')}<br>${s}</span>`).join('');
+  $('hire').textContent = `Hire ${draft.name || 'Pilot'}`;
+  seg('c-fold', FOLDS, 'fold', (k, v) => v.label);
+  $('c-paper').innerHTML = Object.entries(PAPERS).map(([k, v]) =>
+    `<button title="${v.label}" class="${draft.paper === k ? 'on' : ''}" data-k="${k}" style="background:${v.c}"></button>`).join('');
+  $('c-paper').querySelectorAll('button').forEach((b) => b.onclick = () => { draft.paper = b.dataset.k; commit(); });
+  seg('c-eyes', EYES, 'eyes');
+  seg('c-extra', EXTRAS, 'extra');
+  seg('c-state', STATES, 'state', (k, v) => v.label);
+}
+
+function commit() {
+  Object.assign(CREW[sel], { name: draft.name, fold: draft.fold, paper: draft.paper, eyes: draft.eyes, extra: draft.extra, num: draft.num });
+  renderAll();
+}
+function renderAll() { renderCrew(); renderStates(); renderAlan(); renderLadder(); renderBuilder(); }
+
+$('name').oninput = (e) => {
+  const n = e.target.value;
+  draft = { ...draft, ...pilotFromName(n), name: n };
+  commit();
+};
+function shuffle() {
+  draft = { ...draft, ...pilotFromName(draft.name + Math.random()) };
+  commit();
+}
+$('shuffle').onclick = shuffle;
+document.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'r' && document.activeElement.tagName !== 'INPUT') shuffle(); });
+$('name').value = draft.name;
+renderAll();
+</script>
+</body>
+</html>

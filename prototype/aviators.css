@@ -1,0 +1,32 @@
+/* Aviator pilots: one character per pilot, a mood face per status, blinking lids.
+   Motion comes from the calm rules in app.css (breathe, nod, slow lean); this file only layers the art. */
+
+/* avatar: bust framed on the pilot's own tint, face centred */
+.mav.av2 .mclip{background:color-mix(in srgb,var(--c) 16%,var(--background))}
+.mav.av2 .mface{position:absolute;inset:0;transform:scale(1.32) translateY(4%);transform-origin:50% 42%}
+.mav.av2 .mface img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
+.mav.av2 .mface img.fur{filter:var(--ff,none)}
+
+/* full body: base art + fur layer + lids, moving together */
+.mbw.av2 .mbin{position:relative}
+.mbw.av2 .mbody{display:block;width:auto;max-width:none}
+.mbw.av2 .mbody.fur{position:absolute;left:0;top:0;filter:var(--ff,none)!important}
+
+/* lids take the fur colour, so they follow any colour the pilot wears */
+.av2 .lid{filter:var(--ff,none);border-bottom-width:1px}
+.lid.soft{animation-name:blinkSoft}
+@keyframes blinkSoft{0%,82%,100%{transform:scaleY(0)}87%,91%{transform:scaleY(.45)}94%{transform:scaleY(1)}96.5%{transform:scaleY(0)}}
+
+@media (prefers-reduced-motion:reduce){.av2 .lid{animation:none!important}}
+
+/* status dots stay small on big avatars */
+.mav.av2.st-done::after{max-width:16px;max-height:16px}
+
+/* status bubble: small, beside the head, never on top of it */
+.mbw.av2 .tb{top:4%;right:auto;left:calc(100% - 6px);padding:3px 5px;gap:2px;border-radius:8px 8px 8px 2px;font-size:10px;box-shadow:none;background:var(--background)}
+.mbw.av2 .tb b{width:3.5px;height:3.5px}
+/* the intro next to the thread title is small: the face already shows the status there */
+.intro .mbw.av2 .tb{display:none}
+
+/* each pilot has its own height; keep feet on one baseline */
+.mbw.av2{display:inline-flex;align-items:flex-end;justify-content:center}

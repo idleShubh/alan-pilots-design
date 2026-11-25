@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{background:#111;margin:0;padding:16px;display:flex;flex-wrap:wrap;gap:8px}div{background:#000;width:240px;height:240px;display:grid;place-items:center}.l{background:#f4f4f5}</style><script src="mascot.js"></script></head><body><script>
+const M=AlanMascot;const add=(s,c='')=>{const d=document.createElement('div');d.className=c;d.innerHTML=s;document.body.appendChild(d)};
+add(M.pixel({size:230,pose:'wave',mark:'needs',expression:'surprised',status:'needs'}));
+add(M.pixel({size:230,kit:'engineer'}));
+add(M.pixel({size:230,...M.MOODS.done}));
+add(M.soft({size:230,pose:'wave',mark:'love'}));
+add(M.soft({size:230,kit:'engineer',...M.MOODS.working,pose:'hold'}));
+add(M.soft({size:230,kit:'support',tint:'mint',accent:'#10b981'}),'l');
+add(M.soft({size:230,kit:'infra',tint:'peach'}),'l');
+add(M.soft({size:230,kit:'qa',tint:'sky',...M.MOODS.thinking,pose:'wave'}),'l');
+add(M.soft({size:230,kit:'lead',tint:'lilac',accent:'#8b5cf6'}),'l');
+add(M.pixel({size:230,kit:'pm',tint:'butter',accent:'#eab308'}),'l');
+add(M.soft({size:230,kit:'designer',tint:'rose',accent:'#ec4899'}),'l');
+add(M.face({size:64})+M.face({size:40,tint:'mint',expression:'surprised',status:'needs'})+M.face({size:24,tint:'lilac'})+M.face({size:64,style:'pixel'}),'l');
+</script></body></html>

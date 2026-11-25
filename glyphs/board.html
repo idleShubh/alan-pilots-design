@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alan Teammates · Monogram glyphs · Round 3</title>
+<link rel="stylesheet" href="alan-tokens.css">
+<script src="glyphs.js"></script>
+<style>
+  body{margin:0;background:var(--rail);color:var(--foreground);font:400 14px/1.5 var(--font-sans)}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 100px}
+  header{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:24px}
+  h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;font-weight:650}
+  h2{font-size:20px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+  h3{font-size:14px;margin:0 0 8px;font-weight:600}
+  .lead{font-size:16px;color:var(--muted-foreground);max-width:760px;margin:0}
+  .eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600;margin-bottom:6px}
+  section{background:var(--background);border:1px solid var(--border);border-radius:16px;padding:28px;margin:16px 0}
+  .sub{color:var(--muted-foreground);margin:0 0 20px;max-width:820px}
+  .seg{display:inline-flex;background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted-foreground);font:500 12.5px var(--font-sans);padding:6px 12px;border-radius:7px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--background);color:var(--foreground);box-shadow:var(--shadow-sm)}
+  .alpha{display:grid;grid-template-columns:repeat(13,1fr);gap:10px}
+  .alpha div{display:grid;place-items:center;aspect-ratio:10/12;background:var(--muted);border-radius:10px;padding:10px}
+  .styles{display:grid;grid-template-columns:150px repeat(6,1fr);gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .styles > div{padding:14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:10px}
+  .styles .lbl{justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:2px;background:var(--muted)}
+  .styles .lbl b{font-size:13px}.styles .lbl small{color:var(--muted-foreground);font-size:11.5px;line-height:1.3}
+  .styles .hd{font-size:12px;font-weight:600;color:var(--muted-foreground);background:var(--muted)}
+  .mark-row{display:flex;align-items:flex-end;gap:14px;padding:20px;background:var(--muted);border-radius:14px;justify-content:center}
+  .mark-row .p{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .states{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .states div{background:var(--muted);border-radius:12px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .states b{font-size:13px}.states small{color:var(--muted-foreground);font-size:11.5px;line-height:1.35}
+  .app{border:1px solid var(--border);border-radius:14px;background:var(--rail);padding:10px 8px;color:var(--foreground);font:13px/1.4 var(--font-sans)}
+  .app .lbl2{font-size:12px;font-weight:500;color:var(--muted-foreground);padding:8px 8px 4px;display:flex;justify-content:space-between}
+  .app .r{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px}
+  .app .r.on{background:var(--active)}
+  .app .r .t{flex:1;min-width:0;line-height:1.2}
+  .app .r .t b{font-weight:500;display:block}
+  .app .r .t i{font-style:normal;font-size:11.5px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .app .r .t i.ask{color:var(--warning)}.app .r .t i.bad{color:var(--danger)}
+  .cnt{font-size:11px;font-weight:600;color:var(--warning);background:color-mix(in srgb,var(--warning) 16%,transparent);border-radius:999px;padding:0 6px;line-height:18px}
+  .kid{padding-left:40px!important;color:var(--muted-foreground);font-size:12.5px}
+  .chat{border:1px solid var(--border);border-radius:14px;background:var(--background);padding:18px 22px;font:15px/1.6 var(--font-reading)}
+  .msg{display:grid;grid-template-columns:30px 1fr;gap:10px;margin-bottom:16px}
+  .msg .nm{font:500 12.5px var(--font-sans)}.msg .nm small{color:var(--muted-foreground);font-weight:400}
+  .ub{margin:0 0 16px auto;width:fit-content;max-width:80%;padding:9px 13px;border-radius:16px 16px 6px 16px}
+  .cfg{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+  .stage{background:var(--muted);border-radius:16px;display:grid;place-items:center;min-height:300px;gap:10px;padding:20px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{border:1px solid var(--border);background:var(--background);color:var(--foreground);border-radius:999px;padding:4px 11px;font:500 12px var(--font-sans);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+  .chips button[aria-pressed=true]{border-color:var(--foreground);box-shadow:0 0 0 1px var(--foreground) inset}
+  .ctrl label{display:block;font-size:12px;font-weight:600;color:var(--muted-foreground);margin:0 0 6px}
+  .ctrl > div{margin-bottom:14px}
+  input{background:var(--composer);border:1px solid var(--border);border-radius:8px;color:var(--foreground);font:14px var(--font-sans);padding:7px 10px;width:200px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .q{background:var(--muted);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .q .o{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.q .o span{font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--background)}
+  .q .o span.rec{border-color:var(--success);color:var(--success)}
+  @keyframes orbit{to{stroke-dashoffset:-79}}
+  .gl-orbit{animation:orbit 1.6s linear infinite}
+  @media (prefers-reduced-motion:reduce){.gl-orbit{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Alan Teammates · Identity · Round 3</div>
+      <h1>Every teammate gets a letter, drawn with the Alan mark.</h1>
+      <p class="lead">There's no character this time. Each teammate is its initial, built from the same rounded capsule stroke as the Alan logo, in its own colour. Simple enough for a 16px sidebar row, and still recognisable across the room.</p>
+    </div>
+    <div class="seg" id="theme"><button aria-pressed="true" data-t="light">Light</button><button aria-pressed="false" data-t="dark">Dark</button></div>
+  </header>
+
+  <section>
+    <div class="eyebrow">1 · The letters</div>
+    <h2>An alphabet cut from the logo</h2>
+    <p class="sub">The Alan mark is three capsules, each 3 units wide on an 11-unit grid. Every letter below uses that same stroke weight and those round ends, so a teammate's initial looks like it belongs to the logo.</p>
+    <div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">
+      <svg viewBox="0 0 11 12" width="54" height="59" fill="currentColor"><rect x="0" y="3" width="3" height="9" rx="1.5"/><rect x="4" y="0" width="3" height="6" rx="1.5"/><rect x="8" y="3" width="3" height="9" rx="1.5"/></svg>
+      <span style="font-size:22px;color:var(--muted-foreground)">→</span>
+      <div id="spell" style="display:flex;gap:8px"></div>
+    </div>
+    <div class="alpha" id="alpha"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · Six ways to hold the letter</div>
+    <h2>Pick a container</h2>
+    <p class="sub">The same team in six treatments. The last row uses plain Inter letters, to show what the custom capsule letters add.</p>
+    <div class="styles" id="styles"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · The idea worth stealing</div>
+    <h2>The team is the logo</h2>
+    <p class="sub">In the capsule style, each teammate is one capsule of the Alan mark. Line a Lead up with their squad and they form the logo: the Lead sits raised in the middle, like the mark's middle capsule. Any team view, such as the sidebar, the standup or the org chart, looks a little like Alan.</p>
+    <div class="mark-row" id="markrow"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">4 · Status without a face</div>
+    <h2>The ring does the talking</h2>
+    <p class="sub">With no face to show a mood, status sits on the edge of the glyph: a slow orbit while working, an amber ring when it needs you, red when stuck, a green tick when done, and faded when paused. A Lead gets a small tab on top, like a badge clip. These are the only things that move.</p>
+    <div class="seg" id="stStyle" style="margin-bottom:14px"><button aria-pressed="true" data-s="solid">Solid</button><button aria-pressed="false" data-s="tint">Tint</button><button aria-pressed="false" data-s="capsule">Capsule</button><button aria-pressed="false" data-s="circle">Circle</button></div>
+    <div class="states" id="states"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">5 · Inside Alan</div>
+    <h2>Sidebar and chat, next to Sessions</h2>
+    <p class="sub">Each teammate's colour carries into its chat: your messages are tinted with it, and its sessions keep its glyph. Plain sessions keep Alan's 3×3 dot mark.</p>
+    <div class="seg" id="ctxStyle" style="margin-bottom:14px"><button aria-pressed="true" data-s="solid">Solid</button><button aria-pressed="false" data-s="tint">Tint</button><button aria-pressed="false" data-s="capsule">Capsule</button><button aria-pressed="false" data-s="circle">Circle</button></div>
+    <div class="grid2">
+      <div class="app" id="side"></div>
+      <div class="chat" id="chat"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">6 · Try it</div>
+    <h2>Make one</h2>
+    <div class="cfg">
+      <div class="stage" id="stage"></div>
+      <div class="ctrl">
+        <div><label>Name</label><input id="nm" value="Nova"></div>
+        <div><label>Style</label><div class="chips" id="cS"></div></div>
+        <div><label>Colour</label><div class="chips" id="cC"></div></div>
+        <div><label>Status</label><div class="chips" id="cT"></div></div>
+        <div><label>Lead</label><div class="chips" id="cL"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">7 · Your call</div>
+    <h2>Three decisions</h2>
+    <div class="q"><b>1. Container</b><div class="o"><span class="rec">Solid squircle (my pick: loudest colour, best at 16px)</span><span>Tint (closest to Alan today)</span><span>Capsule (the team-is-the-logo idea)</span><span>Circle</span><span>Outline</span></div></div>
+    <div class="q"><b>2. Letters</b><div class="o"><span class="rec">Capsule letters (custom, on-brand)</span><span>Plain Inter</span></div></div>
+    <div class="q"><b>3. Two teammates with the same initial</b><div class="o"><span class="rec">Different colours + two letters when they clash (Ma, Mo)</span><span>Always one letter, colour only</span></div></div>
+  </section>
+</div>
+<script>
+const G = AlanGlyph, $ = (id) => document.getElementById(id);
+const TEAM = [
+  { n: "Juno", c: "green", role: "Release Lead", lead: true, st: "working", pv: "Raj is on the flaky e2e" },
+  { n: "Ada", c: "blue", role: "Product Engineer", st: "needs", pv: "Budget at 80%. Finish and pause?" },
+  { n: "Raj", c: "purple", role: "QA Tester", st: "needs", pv: "Merge #2462? Your word needed" },
+  { n: "Mo", c: "orange", role: "Infra & CI", st: "stuck", pv: "Stuck: CI cache key expired" },
+  { n: "Mae", c: "pink", role: "Support Triage", st: "done", pv: "Triaged 6 tickets" },
+  { n: "Nova", c: "amber", role: "Release Writer", st: "idle", pv: "Next draft Thursday 10:00" },
+];
+const STYLES = [["solid", "Solid", "Colour tile, white letter"], ["tint", "Tint", "Alan's avatar style: soft colour wash"], ["capsule", "Capsule", "One capsule of the mark"], ["circle", "Circle", "Classic avatar shape"], ["outline", "Outline", "Ring only, lightest"], ["inter", "Inter letter", "Baseline: no custom letters"]];
+const g = (o) => G.glyph(o);
+let stS = "solid", ctxS = "solid";
+const cfg = { s: "solid", c: "amber", t: "idle", l: "no" };
+
+function render() {
+  const fg = getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim();
+  $("spell").innerHTML = "ALAN".split("").map((ch) => `<svg viewBox="0 0 10 12" width="40" height="48"><path d="${G.path(ch)}" fill="none" stroke="${fg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`).join("");
+  $("alpha").innerHTML = G.letters.map((ch) => `<div><svg viewBox="0 0 10 12" width="100%"><path d="${G.path(ch)}" fill="none" stroke="${fg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`).join("");
+  $("styles").innerHTML = `<div class="hd lbl">Style</div>${TEAM.map((t) => `<div class="hd">${t.n}</div>`).join("")}` +
+    STYLES.map(([k, l, d]) => `<div class="lbl"><b>${l}</b><small>${d}</small></div>${TEAM.map((t) => `<div>${g({ ch: t.n[0], color: t.c, style: k, size: 52 })}${g({ ch: t.n[0], color: t.c, style: k, size: 24 })}</div>`).join("")}`).join("");
+  const order = [TEAM[2], TEAM[0], TEAM[3]];
+  $("markrow").innerHTML = order.map((t) => `<div class="p" style="margin-bottom:${t.lead ? 36 : 0}px">${g({ ch: t.n[0], color: t.c, style: "capsule", size: 110 })}<span>${t.n}${t.lead ? " · Lead" : ""}</span></div>`).join("") +
+    `<div class="p" style="margin-left:30px;align-self:center"><svg viewBox="0 0 11 12" width="60" height="66" fill="currentColor" style="color:var(--muted-foreground)"><rect x="0" y="3" width="3" height="9" rx="1.5"/><rect x="4" y="0" width="3" height="6" rx="1.5"/><rect x="8" y="3" width="3" height="9" rx="1.5"/></svg><span>the mark</span></div>`;
+  const S = [["idle", "All quiet", "Nothing running"], ["working", "Working", "Slow orbit around the edge"], ["needs", "Needs you", "Amber ring"], ["stuck", "Stuck", "Red ring"], ["done", "Done", "Green tick"], ["paused", "Paused", "Faded, greyed"]];
+  $("states").innerHTML = S.map(([k, l, d]) => `<div>${g({ ch: "A", color: "blue", style: stS, size: 64, st: k })}<b>${l}</b><small>${d}</small></div>`).join("") ;
+  // sidebar
+  const dots = `<span style="width:24px;display:grid;grid-template-columns:repeat(3,3px);gap:2px;place-content:center">${"<i style='width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.3'></i>".repeat(9)}</span>`;
+  $("side").innerHTML = `<div class="lbl2"><span>Needs you</span><span class="cnt">3</span></div><div class="lbl2"><span>Teammates</span><span>+</span></div>` +
+    TEAM.map((t, i) => `<div class="r${i === 1 ? " on" : ""}">${g({ ch: t.n[0], color: t.c, style: ctxS, size: 26, st: t.st, lead: t.lead })}<span class="t"><b>${t.n}</b><i class="${t.st === "needs" ? "ask" : t.st === "stuck" ? "bad" : ""}">${t.pv}</i></span>${t.st === "needs" ? `<span class="cnt">1</span>` : ""}</div>${i === 1 ? `<div class="r kid">${g({ ch: "A", color: "blue", style: ctxS, size: 14 })} Fix EUR rounding in checkout</div>` : ""}`).join("") +
+    `<div class="lbl2" style="margin-top:6px"><span>Sessions</span><span>+</span></div><div class="r" style="color:var(--muted-foreground)">${dots}Refactor billing webhooks</div><div class="r" style="color:var(--muted-foreground)">${dots}Why did last night's deploy fail?</div>`;
+  const ada = TEAM[1];
+  $("chat").innerHTML = `<div class="ub" style="background:color-mix(in srgb, ${G.col(ada.c)} 14%, var(--muted))">Can you take the EUR rounding bug?</div>
+    <div class="msg">${g({ ch: "A", color: ada.c, style: ctxS, size: 28 })}<div><div class="nm">Ada <small>16:41</small></div><b>Checkout's fixed. PR #2449 is green. Nothing needs you.</b><div style="color:var(--muted-foreground);font-size:14px">5/5 checks · +94 −2 · 33m · full report ›</div></div></div>
+    <div class="ub" style="background:color-mix(in srgb, ${G.col(ada.c)} 14%, var(--muted))">nice, merge it</div>
+    <div class="msg">${g({ ch: "A", color: ada.c, style: ctxS, size: 28, st: "working" })}<div><div class="nm">Ada <small>now</small></div>Merging now. I'll watch the deploy.</div></div>`;
+  // configurator
+  const nm = $("nm").value || "Nova";
+  $("stage").innerHTML = `${g({ ch: nm[0], color: cfg.c, style: cfg.s, size: 150, st: cfg.t, lead: cfg.l === "yes" })}<div style="display:flex;gap:10px;align-items:flex-end">${[16, 20, 24, 32, 48].map((s) => g({ ch: nm[0], color: cfg.c, style: cfg.s, size: s, st: cfg.t, lead: cfg.l === "yes" })).join("")}</div><b>${nm}</b>`;
+  chips("cS", STYLES.map((s) => s[0]), "s", (x) => STYLES.find((s) => s[0] === x)[1]);
+  chips("cC", G.COLORS, "c", (x) => `<span class="sw" style="background:${G.col(x)}"></span>${x}`);
+  chips("cT", S.map((s) => s[0]), "t", (x) => S.find((s) => s[0] === x)[1]);
+  chips("cL", ["no", "yes"], "l", (x) => (x === "yes" ? "Lead" : "Not a lead"));
+}
+function chips(id, items, key, label) {
+  $(id).innerHTML = items.map((x) => `<button aria-pressed="${cfg[key] === x}" data-v="${x}">${label(x)}</button>`).join("");
+  $(id).querySelectorAll("button").forEach((b) => (b.onclick = () => { cfg[key] = b.dataset.v; render(); }));
+}
+function seg(id, set) {
+  document.querySelectorAll(`#${id} button`).forEach((b) => (b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach((x) => x.setAttribute("aria-pressed", x === b)); set(b.dataset.s || b.dataset.t); render(); }));
+}
+seg("theme", (t) => document.documentElement.classList.toggle("dark", t === "dark"));
+seg("stStyle", (s) => (stS = s));
+seg("ctxStyle", (s) => (ctxS = s));
+$("nm").oninput = render;
+render();
+</script>
+</body>
+</html>

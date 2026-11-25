@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alan Teammates · Mascot & identity explorations · Round 1</title>
+<link rel="stylesheet" href="alan-tokens.css">
+<script src="mascot.js"></script>
+<style>
+  svg{max-width:100%;height:auto}
+  body{margin:0;background:var(--rail);color:var(--foreground);font:400 14px/1.5 var(--font-sans)}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 120px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:28px}
+  h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;font-weight:650}
+  h2{font-size:21px;letter-spacing:-.01em;margin:0 0 4px;font-weight:600}
+  h3{font-size:15px;margin:0 0 6px;font-weight:600}
+  p{margin:0 0 10px;color:var(--document-foreground)}
+  .lead{font-size:16px;color:var(--muted-foreground);max-width:760px}
+  .eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600;margin-bottom:6px}
+  section.card{background:var(--background);border:1px solid var(--border);border-radius:16px;padding:28px;margin:18px 0}
+  .sub{color:var(--muted-foreground);margin-bottom:20px;max-width:820px}
+  .row{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
+  .tile{background:var(--muted);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .tile .cap{font-size:12px;color:var(--muted-foreground);text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted-foreground);background:var(--background)}
+  .seg{display:inline-flex;background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted-foreground);font:500 12.5px var(--font-sans);padding:6px 12px;border-radius:7px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--background);color:var(--foreground);box-shadow:var(--shadow-sm)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .dir{min-width:0;background:var(--muted);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .dir .hero{display:grid;place-items:center;background:var(--background);border-radius:10px;border:1px solid var(--border);padding:10px 0}
+  .dir .moods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .dir .moods div{background:var(--background);border:1px solid var(--border);border-radius:8px;display:grid;place-items:center;padding:4px 0}
+  .dir ul{margin:0;padding-left:18px;color:var(--document-foreground)}
+  .dir li{margin:2px 0}
+  .good{color:var(--success)} .bad{color:var(--danger)}
+  .sizes{display:flex;align-items:flex-end;gap:10px}
+  .sizes span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--muted-foreground)}
+  .mood-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+  .mood{background:var(--muted);border:1px solid var(--border);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+  .mood b{font-size:13px}.mood small{color:var(--muted-foreground);font-size:11.5px;line-height:1.35}
+  .team{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .member{background:var(--muted);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+  .member .nm{font-weight:600;font-size:15px}
+  .member .pr{font-size:12px;color:var(--muted-foreground)}
+  .member .rl{font-size:12.5px;margin-top:4px;color:var(--document-foreground);text-align:center}
+  .swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .lead-tag{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--foreground);color:var(--background)}
+  /* ID badge */
+  .badge-wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+  .idcard{width:320px;border-radius:18px;background:var(--background);border:1px solid var(--border);box-shadow:var(--shadow-xl);overflow:hidden;position:relative}
+  .idcard .band{height:64px;position:relative}
+  .idcard .clip{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:54px;height:22px;border-radius:6px;background:var(--rail);border:1px solid var(--border)}
+  .idcard .face{position:absolute;left:20px;top:22px;border-radius:16px;background:var(--background);padding:4px;box-shadow:var(--shadow-md)}
+  .idcard .body{padding:44px 20px 18px}
+  .idcard .nm{font-size:20px;font-weight:650;letter-spacing:-.01em}
+  .idcard .meta{color:var(--muted-foreground);font-size:12.5px}
+  .idcard .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .idcard .stats div{background:var(--muted);border-radius:10px;padding:8px;text-align:center}
+  .idcard .stats b{display:block;font-size:16px}
+  .idcard .stats small{font-size:10.5px;color:var(--muted-foreground)}
+  .idcard .foot{display:flex;justify-content:space-between;border-top:1px dashed var(--border);margin-top:14px;padding-top:10px;font:500 11px var(--font-mono);color:var(--muted-foreground)}
+  /* app mocks */
+  .mocks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .app{border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--rail);color:var(--foreground);font:400 13px/1.4 var(--font-sans)}
+  .app .side{width:100%;padding:10px 8px}
+  .app .lbl{font-size:12px;font-weight:500;color:var(--muted-foreground);padding:8px 8px 4px;display:flex;justify-content:space-between}
+  .app .r{height:30px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:6px;color:var(--muted-foreground)}
+  .app .r.on{background:var(--active);color:var(--foreground)}
+  .app .r .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .app .r .t b{font-weight:500;color:var(--foreground);font-size:13px}
+  .app .r .t i{font-style:normal;font-size:11.5px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app .r .t i.ask{color:var(--warning)}
+  .app .cnt{font-size:11px;font-weight:600;color:#fff;background:var(--warning);border-radius:999px;padding:0 6px;line-height:16px}
+  .app .r.sess{height:26px;padding-left:16px}
+  .app .dot{width:6px;height:6px;border-radius:50%;background:var(--muted-foreground);opacity:.5}
+  .app .r.tall{height:40px}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .compare .tile{align-items:flex-start}
+  .portraits{display:flex;gap:6px;flex-wrap:wrap}
+  .portraits img{width:44px;height:44px;border-radius:12px;background:var(--avatar-blue);object-fit:contain}
+  /* configurator */
+  .cfg{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+  .cfg .stage{background:var(--muted);border:1px solid var(--border);border-radius:16px;display:grid;place-items:center;min-height:360px;position:relative}
+  .cfg .ctrls{display:flex;flex-direction:column;gap:14px}
+  .cfg .ctrls label{font-size:12px;font-weight:600;color:var(--muted-foreground);display:block;margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{border:1px solid var(--border);background:var(--background);color:var(--foreground);border-radius:999px;padding:4px 11px;font:500 12px var(--font-sans);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+  .chips button[aria-pressed=true]{border-color:var(--foreground);box-shadow:0 0 0 1px var(--foreground) inset}
+  input[type=text]{background:var(--composer);border:1px solid var(--border);border-radius:8px;color:var(--foreground);font:14px var(--font-sans);padding:7px 10px;width:220px}
+  .speech{position:absolute;top:18px;left:18px;right:18px;background:var(--background);border:1px solid var(--border);border-radius:14px 14px 14px 4px;padding:10px 12px;font:15px/1.45 var(--font-reading);box-shadow:var(--shadow-sm)}
+  .qs{counter-reset:q;display:grid;gap:10px}
+  .q{background:var(--muted);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .q h3:before{counter-increment:q;content:counter(q) ". ";color:var(--muted-foreground)}
+  .q .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .q .opts span{font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--background)}
+  .q .opts span.rec{border-color:var(--success);color:var(--success)}
+  .origin{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .origin .arrow{font-size:22px;color:var(--muted-foreground)}
+  .origin img{width:150px;height:150px;border-radius:12px;background:#000}
+  .note{font-size:12.5px;color:var(--muted-foreground)}
+  /* motion */
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5%)}}
+  @keyframes type{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .alive svg{animation:bob 3.2s var(--ease) infinite}
+  .am-type{animation:type 1s steps(2) infinite}
+  .am-dot1{animation:dot 1.2s infinite}.am-dot2{animation:dot 1.2s .2s infinite}.am-dot3{animation:dot 1.2s .4s infinite}
+  @media (prefers-reduced-motion:reduce){.alive svg,.am-type,.am-dot1,.am-dot2,.am-dot3{animation:none}}
+  @media(max-width:900px){.grid3,.mocks,.compare,.cfg{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,1fr)}.mood-strip{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Alan Teammates · Identity · Round 1 of a few</div>
+      <h1>Your teammates should have faces you'd recognise across the office.</h1>
+      <p class="lead">Three directions for the Alan teammate, all built from the same frame: the three capsules of the Alan mark, with the middle one as the head and its screen as the face. The screen shows how the teammate is doing, so you can read its status from across the room.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Theme">
+      <button data-theme="light" aria-pressed="true">Light</button>
+      <button data-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <!-- 1. Origin -->
+  <section class="card">
+    <div class="eyebrow">1 · Where it comes from</div>
+    <h2>The mark comes to life</h2>
+    <p class="sub">The same proportions all the way through: the outer capsules are 8 units wide, the head is 9, and the face is 9 × 11. Every direction below is drawn from one shape model, so poses, outfits and expressions never break the ratios.</p>
+    <div class="origin">
+      <div class="tile"><svg viewBox="0 0 11 12" width="90" height="98" fill="currentColor"><rect x="0" y="3" width="3" height="9" rx="1.5"/><rect x="4" y="0" width="3" height="6" rx="1.5"/><rect x="8" y="3" width="3" height="9" rx="1.5"/></svg><div class="cap">The Alan mark</div></div>
+      <div class="arrow">→</div>
+      <div class="tile"><img src="1.png" alt="Original pixel mascot"><div class="cap">Your mascot today</div></div>
+      <div class="arrow">→</div>
+      <div class="tile alive" id="o-a"></div>
+      <div class="tile alive" id="o-b"></div>
+      <div class="tile alive" id="o-c"></div>
+    </div>
+  </section>
+
+  <!-- 2. Directions -->
+  <section class="card">
+    <div class="eyebrow">2 · Three directions</div>
+    <h2>Pick a body language</h2>
+    <p class="sub">Each direction has its own hero pose, the four moods you'll see most, and how it looks at sidebar size. All three share the face system, so the choice is mainly about the body.</p>
+    <div class="grid3" id="dirs"></div>
+  </section>
+
+  <!-- 3. Moods -->
+  <section class="card">
+    <div class="eyebrow">3 · The face is the status</div>
+    <h2>One glance tells you how your teammate is doing</h2>
+    <p class="sub">The two code lines at the top of the screen act like status lights: green and blue mean fine, amber means it needs you, red means it's stuck. The expression underneath gives the human version. Every mood maps to a status Alan already tracks, so this needs no new data.</p>
+    <div class="seg" role="group" aria-label="Mood style" id="moodSeg" style="margin-bottom:14px">
+      <button data-s="soft" aria-pressed="true">Soft vinyl</button><button data-s="pixel" aria-pressed="false">Pixel pal</button><button data-s="flat" aria-pressed="false">Flat ink</button>
+    </div>
+    <div class="mood-strip" id="moods"></div>
+  </section>
+
+  <!-- 4. Team -->
+  <section class="card">
+    <div class="eyebrow">4 · Meet the team</div>
+    <h2>Same family, different people</h2>
+    <p class="sub">Everyone shares the capsule body. What changes is the name, pronouns, colour and an outfit that hints at the job, the way you'd recognise colleagues by their desks. One teammate is a <b>Lead</b>, wearing the star pin and a darker body, and runs a small squad.</p>
+    <div class="seg" role="group" aria-label="Team style" id="teamSeg" style="margin-bottom:14px">
+      <button data-s="soft" aria-pressed="true">Soft vinyl</button><button data-s="pixel" aria-pressed="false">Pixel pal</button><button data-s="flat" aria-pressed="false">Flat ink</button>
+    </div>
+    <div class="team" id="team"></div>
+  </section>
+
+  <!-- 5. ID badge -->
+  <section class="card">
+    <div class="eyebrow">5 · The employee badge</div>
+    <h2>A teammate has a badge, not a config screen</h2>
+    <p class="sub">The top of every teammate's profile is a company ID badge: face, name, pronouns, role, who they report to, and a short track record. It's the cheapest way to tell people "this one works here". It also gives Devin's "21 PRs merged" reputation line and Capy's cost line a natural home.</p>
+    <div class="badge-wrap">
+      <div class="idcard" id="idcard"></div>
+      <div style="max-width:440px">
+        <h3>Why this works</h3>
+        <ul class="note" style="padding-left:18px;font-size:13.5px;color:var(--document-foreground)">
+          <li><b>Pronouns and a name</b> make people say "ask Ada", not "run the QA bot". That's the shift from a tool you use to someone you work with.</li>
+          <li><b>"Reports to Shubh"</b> makes ownership and accountability clear without a permissions screen.</li>
+          <li><b>The track record</b> builds trust over time, the way it does with a new hire.</li>
+          <li><b>Start date and working hours</b> are small details that make it feel like someone who works here.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. In the product -->
+  <section class="card">
+    <div class="eyebrow">6 · Inside Alan</div>
+    <h2>How it sits in the sidebar, next to Sessions</h2>
+    <p class="sub">Built with Alan's real tokens: neutral chrome, Inter at 13px, and Alan's own amber for needs you. The face avatar replaces today's paper portraits. Colour comes only from the teammates themselves, so the app stays calm and the people stand out.</p>
+    <div class="mocks">
+      <div class="app" id="mockLight"></div>
+      <div class="app dark" id="mockDark"></div>
+    </div>
+    <div class="compare" style="margin-top:16px">
+      <div class="tile"><h3>Today</h3><div class="portraits" id="portraits"></div><div class="note">Eight paper-cut portraits on tinted tiles. Nice, but they're illustrations of people, they can't show status, and they don't belong to Alan.</div></div>
+      <div class="tile"><h3>Proposed</h3><div class="portraits" id="faces"></div><div class="note">One family based on the Alan mark. The face is the status, so the avatar shows working, needs you and stuck with no extra dot or badge.</div></div>
+    </div>
+  </section>
+
+  <!-- 7. Configurator -->
+  <section class="card">
+    <div class="eyebrow">7 · Build a teammate</div>
+    <h2>Try it yourself</h2>
+    <p class="sub">This is roughly what the "New teammate" flow could let you change: style, colour, outfit and mood. Use it during our review to find the combinations you like.</p>
+    <div class="cfg">
+      <div class="stage alive" id="stage"></div>
+      <div class="ctrls">
+        <div><label>Name</label><input type="text" id="cName" value="Ada"> <input type="text" id="cPro" value="she/her" style="width:90px"></div>
+        <div><label>Style</label><div class="chips" id="cStyle"></div></div>
+        <div><label>Colour</label><div class="chips" id="cTint"></div></div>
+        <div><label>Job outfit</label><div class="chips" id="cKit"></div></div>
+        <div><label>Mood</label><div class="chips" id="cMood"></div></div>
+        <div><label>Avatar sizes</label><div class="sizes" id="cSizes"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Questions -->
+  <section class="card">
+    <div class="eyebrow">8 · Your call</div>
+    <h2>What I need from you to start round 2</h2>
+    <div class="qs">
+      <div class="q"><h3>Which body direction?</h3><div class="opts"><span class="rec">Soft vinyl (my pick: warmest, holds up from 24px to the hero)</span><span>Pixel pal (closest to today's art)</span><span>Flat ink (quietest, closest to Alan's chrome)</span><span>Mix: pixel face, soft body</span></div></div>
+      <div class="q"><h3>Do teammates get coloured bodies, or stay silver with a coloured accent?</h3><div class="opts"><span class="rec">Coloured bodies (instant recognition, Devin-style colour carry-over)</span><span>Silver body + coloured lanyard/screen accent</span></div></div>
+      <div class="q"><h3>Job outfits: keep, tone down, or drop?</h3><div class="opts"><span class="rec">Keep, but only one prop each</span><span>Only on the profile and hero, never in the sidebar</span><span>Drop them</span></div></div>
+      <div class="q"><h3>Pronouns on by default?</h3><div class="opts"><span class="rec">Yes, picked at creation, editable, "they/them" by default</span><span>Optional field, hidden by default</span></div></div>
+      <div class="q"><h3>How alive should it feel?</h3><div class="opts"><span class="rec">Subtle: a gentle bob, typing lines while working</span><span>More: blinking, waving on hello, cheering when done</span><span>Static</span></div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const M = AlanMascot;
+const $ = (id) => document.getElementById(id);
+const TEAM = [
+  { name: "Ada", pro: "she/her", role: "Product Engineer", kit: "engineer", tint: "sky", accent: "#3774BE", mood: "working" },
+  { name: "Otis", pro: "he/him", role: "Infra & CI", kit: "infra", tint: "peach", accent: "#D95926", mood: "idle" },
+  { name: "Juno", pro: "they/them", role: "QA Tester", kit: "qa", tint: "mint", accent: "#14854E", mood: "needs" },
+  { name: "Mae", pro: "she/her", role: "Support Triage", kit: "support", tint: "rose", accent: "#D55382", mood: "hello" },
+  { name: "Remy", pro: "he/him", role: "Design Polish", kit: "designer", tint: "lilac", accent: "#775FB4", mood: "thinking" },
+  { name: "Wren", pro: "she/her", role: "Chief of Staff", kit: "pm", tint: "butter", accent: "#B88700", mood: "done" },
+  { name: "Sol", pro: "he/him", role: "Data Analyst", kit: "data", tint: "silver", accent: "#2977D6", mood: "blocked" },
+  { name: "Kit", pro: "they/them", role: "Lead · runs 4 teammates", kit: "lead", tint: "graphite", accent: "#fbbf24", mood: "idle", lead: true },
+];
+const MOOD_INFO = [
+  ["idle", "All quiet", "Nothing running. Waiting for work."],
+  ["hello", "Hello", "Intro and first message. Waves."],
+  ["working", "Working", "Sessions running. Code lines type."],
+  ["thinking", "Thinking", "Planning or reading. Looks up."],
+  ["needs", "Needs you", "An open question. Amber lights, raised hand."],
+  ["blocked", "Stuck", "Failed or blocked. Red lights."],
+  ["done", "Done", "Delivered. Cheers, green lights."],
+  ["paused", "Paused", "Paused by you. Dozes."],
+];
+const PROP_KITS = ["engineer", "pm", "qa", "infra", "designer", "data", "coffee"];
+const draw = (style, o) => M.render({ style, ...o });
+const mood = (k) => M.MOODS[k] || {};
+
+// theme
+document.querySelectorAll("header .seg button").forEach((b) => b.onclick = () => {
+  document.documentElement.classList.toggle("dark", b.dataset.theme === "dark");
+  document.querySelectorAll("header .seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+});
+
+// 1 origin
+$("o-a").innerHTML = draw("pixel", { size: 150, pose: "wave", mark: "love" }) + '<div class="cap">A · Pixel pal</div>';
+$("o-b").innerHTML = draw("soft", { size: 150, pose: "wave", mark: "love" }) + '<div class="cap">B · Soft vinyl</div>';
+$("o-c").innerHTML = draw("flat", { size: 150, pose: "wave", mark: "love" }) + '<div class="cap">C · Flat ink</div>';
+
+// 2 directions
+const DIRS = [
+  { s: "pixel", t: "A · Pixel pal", d: "Faithful to today's art: 64-unit pixel body, auto-outlined, with a sharper double-resolution screen.",
+    pro: ["Most recognisable continuation of your mascot", "Playful and nerdy, suits a dev audience", "Cheap to animate (frame swaps)"],
+    con: ["Reads 'retro game' more than 'colleague'", "Fussy at 20–24px; needs the face tile", "Harder to dress in detailed outfits"] },
+  { s: "soft", t: "B · Soft vinyl", d: "Same shapes as a smooth designer toy: soft shading, rounded capsules, glowing screen.",
+    pro: ["Warmest and most 'huggable', the strongest pull to name it", "Holds up from 24px to full-screen hero", "Outfits and colours read clearly"],
+    con: ["Loses some pixel nostalgia", "Gradients need care in dark mode"] },
+  { s: "flat", t: "C · Flat ink", d: "Solid fills and a firm outline, closest to Alan's neutral, editorial chrome.",
+    pro: ["Fits the app with zero visual noise", "Easiest to theme and print", "Works as a sticker or icon"],
+    con: ["Least personality of the three", "Colour has to do all the emotional work"] },
+];
+$("dirs").innerHTML = DIRS.map((d) => `
+  <div class="dir">
+    <div><h3>${d.t}</h3><div class="note">${d.d}</div></div>
+    <div class="hero alive">${draw(d.s, { size: 220, kit: "badge", accent: "#3774BE", pose: "wave", mark: "love" })}</div>
+    <div class="moods">${["working", "needs", "blocked", "done"].map((k) => `<div>${draw(d.s, { size: 78, ...mood(k) })}</div>`).join("")}</div>
+    <div class="sizes">${[16, 20, 24, 32, 48].map((n) => `<span>${M.face({ style: d.s === "pixel" ? "pixel" : "soft", size: n, tint: "sky" })}${n}</span>`).join("")}</div>
+    <ul>${d.pro.map((x) => `<li class="good"><span style="color:var(--document-foreground)">${x}</span></li>`).join("")}${d.con.map((x) => `<li class="bad"><span style="color:var(--document-foreground)">${x}</span></li>`).join("")}</ul>
+  </div>`).join("");
+
+// 3 moods
+function renderMoods(style) {
+  $("moods").innerHTML = MOOD_INFO.map(([k, t, d]) => `<div class="mood alive">${draw(style, { size: 112, ...mood(k) })}<b>${t}</b><small>${d}</small></div>`).join("");
+}
+segment("moodSeg", renderMoods);
+
+// 4 team
+function renderTeam(style) {
+  $("team").innerHTML = TEAM.map((m) => `<div class="member alive">${m.lead ? '<span class="lead-tag">Lead</span>' : ""}
+    ${draw(style, { size: 170, kit: m.kit, tint: m.tint, accent: m.accent, ...mood(m.mood), pose: undefined, ...(M.MOODS[m.mood].pose && !PROP_KITS.includes(m.kit) ? { pose: M.MOODS[m.mood].pose } : {}) })}
+    <div class="nm">${m.name}</div><div class="pr">${m.pro}</div><div class="rl"><span class="swatch" style="background:${m.accent}"></span> ${m.role}</div></div>`).join("");
+}
+segment("teamSeg", renderTeam);
+
+function segment(id, fn) {
+  const btns = document.querySelectorAll(`#${id} button`);
+  btns.forEach((b) => b.onclick = () => { btns.forEach((x) => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.s); });
+  fn("soft");
+}
+
+// 5 ID card
+const ada = TEAM[0];
+$("idcard").innerHTML = `
+  <div class="band" style="background:linear-gradient(135deg, ${ada.accent}, color-mix(in srgb, ${ada.accent} 55%, #a78bfa))"><div class="clip"></div>
+    <div class="face">${M.face({ size: 72, tint: ada.tint })}</div></div>
+  <div class="body">
+    <div class="nm">Ada <span style="font-weight:400;color:var(--muted-foreground);font-size:14px">· she/her</span></div>
+    <div class="meta">Product Engineer · Reports to Shubh · <span style="color:var(--success)">● Working on 2 sessions</span></div>
+    <div class="meta" style="margin-top:6px">"I take tickets all the way to a tested pull request, then follow them through review."</div>
+    <div class="stats"><div><b>21</b><small>PRs merged</small></div><div><b>26</b><small>asks answered</small></div><div><b>$18</b><small>this week</small></div></div>
+    <div class="foot"><span>ALAN · SUPATEST</span><span>Joined 3 Nov</span><span>@ada</span></div>
+  </div>`;
+
+// 6 mocks
+function mock(target) {
+  const rows = [
+    { m: TEAM[2], pv: "Can I merge #2506? 5/5 checks pass", ask: 1 },
+    { m: TEAM[0], pv: "Fixing EUR rounding · 2 sessions", on: true, kids: ["Fix EUR rounding", "Run checkout regression"] },
+    { m: TEAM[7], pv: "4 teammates · 1 blocked" },
+    { m: TEAM[6], pv: "Stuck: warehouse creds expired" },
+    { m: TEAM[5], pv: "Shipped the weekly digest" },
+  ];
+  target.innerHTML = `<div class="side">
+    <div class="lbl"><span>Needs you</span><span class="cnt">2</span></div>
+    <div class="lbl"><span>Teammates</span><span>+</span></div>
+    ${rows.map((r) => `<div class="r tall${r.on ? " on" : ""}">${M.face({ size: 24, tint: r.m.tint, ...mood(r.m.mood) })}<span class="t"><b>${r.m.name}</b><i class="${r.ask ? "ask" : ""}">${r.pv}</i></span>${r.ask ? `<span class="cnt">${r.ask}</span>` : ""}</div>${(r.kids || []).map((k) => `<div class="r sess"><span class="dot"></span>${k}</div>`).join("")}`).join("")}
+    <div class="lbl" style="margin-top:6px"><span>Sessions</span><span>+</span></div>
+    <div class="r"><span class="dot"></span>Refactor billing webhooks</div>
+    <div class="r"><span class="dot"></span>Why did last night's deploy fail?</div>
+  </div>`;
+}
+mock($("mockLight")); mock($("mockDark"));
+
+$("portraits").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<img src="current/paper-0${i}.webp" alt="">`).join("");
+$("faces").innerHTML = TEAM.map((m) => M.face({ size: 44, tint: m.tint, ...mood(m.mood) })).join("");
+
+// 7 configurator
+const cfg = { style: "soft", tint: "sky", kit: "engineer", mood: "hello" };
+const ACC = { silver: "#6b7280", mint: "#14854E", sky: "#3774BE", lilac: "#775FB4", peach: "#D95926", butter: "#B88700", rose: "#D55382", graphite: "#fbbf24" };
+function chips(id, items, key, label = (x) => x) {
+  $(id).innerHTML = items.map((x) => `<button data-v="${x}" aria-pressed="${cfg[key] === x}">${label(x)}</button>`).join("");
+  $(id).querySelectorAll("button").forEach((b) => b.onclick = () => { cfg[key] = b.dataset.v; chips(id, items, key, label); renderStage(); });
+}
+function renderStage() {
+  const m = mood(cfg.mood);
+  const holdKits = PROP_KITS;
+  const o = { size: 280, kit: cfg.kit, tint: cfg.tint, accent: ACC[cfg.tint], ...m };
+  if (holdKits.includes(cfg.kit)) delete o.pose;
+  const lines = { hello: `Hi, I'm ${$("cName").value}. I can take tickets off your plate.`, working: "On it. Two sessions running, I'll report back with proof.", needs: "One thing before I merge: is 5/5 checks enough, or do you want a browser run?", done: "Done. PR merged, 5/5 checks, screenshots attached.", blocked: "Stuck: the warehouse credentials expired. Can you re-share them?", thinking: "Reading the billing module first…", paused: "Paused. Nothing runs until you say so.", idle: "All quiet. Anything for me?" };
+  $("stage").innerHTML = `<div class="speech"><b>${$("cName").value}</b> <span class="note">${$("cPro").value}</span><br>${lines[cfg.mood]}</div><div style="margin-top:70px">${draw(cfg.style, o)}</div>`;
+  $("cSizes").innerHTML = [16, 20, 24, 32, 48, 72].map((n) => `<span>${M.face({ style: cfg.style === "pixel" ? "pixel" : "soft", size: n, tint: cfg.tint, ...m })}${n}</span>`).join("");
+}
+chips("cStyle", ["soft", "pixel", "flat"], "style", (x) => ({ soft: "Soft vinyl", pixel: "Pixel pal", flat: "Flat ink" })[x]);
+chips("cTint", Object.keys(ACC), "tint", (x) => `<span class="swatch" style="background:${M.palette(x).base};outline:1px solid ${M.palette(x).sh}"></span>${x}`);
+chips("cKit", ["none", "badge", "lead", "engineer", "qa", "support", "infra", "designer", "pm", "data", "coffee"], "kit");
+chips("cMood", MOOD_INFO.map((x) => x[0]), "mood", (x) => MOOD_INFO.find((m) => m[0] === x)[1]);
+["cName", "cPro"].forEach((i) => $(i).oninput = renderStage);
+renderStage();
+</script>
+</body>
+</html>
